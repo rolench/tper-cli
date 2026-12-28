@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-28
+
+### Changed
+
+- TPER tariffs refreshed from the official fares page: the monthly under-27 subscription on
+  extraurban Bologna lines is now 66 euro (was 67), with updated wording on subscriptions.
+- Project links now point to the new GitHub username, `rolench`.
+
 ## [0.2.2] - 2026-12-20
 
 ### Changed
@@ -65,7 +73,8 @@ All notable changes to this project are documented here. The format follows
 - A weekly workflow that runs contract tests against the real services and compares the bundled
   price list with tper.it.
 
-[Unreleased]: https://github.com/rolench/tper-cli/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/rolench/tper-cli/compare/v0.2.3...HEAD
+[0.2.3]: https://github.com/rolench/tper-cli/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/rolench/tper-cli/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/rolench/tper-cli/releases/tag/v0.2.1
 [0.2.0]: https://github.com/rolench/tper-cli/releases/tag/v0.2.0
