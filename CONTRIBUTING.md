@@ -5,7 +5,7 @@ Thanks for helping improve `tper`!
 ## Development setup
 
 ```bash
-git clone git@github.com:lore2601/tper-cli.git
+git clone git@github.com:rolench/tper-cli.git
 cd tper-cli
 uv sync                     # creates .venv with runtime + dev dependencies
 uv run tper --help
@@ -67,7 +67,7 @@ Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:
 
 ### Enabling PyPI publishing (one-time)
 
-1. On PyPI, add a *pending trusted publisher*: project `tper-cli`, owner `lore2601`,
+1. On PyPI, add a *pending trusted publisher*: project `tper-cli`, owner `rolench`,
    repository `tper-cli`, workflow `release.yml`, environment `pypi`.
 2. In GitHub → Settings → Environments, create the environment `pypi`. Optionally require
    reviewers.

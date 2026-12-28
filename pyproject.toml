@@ -38,10 +38,10 @@ dependencies = [
 tper = "tper_cli.__main__:main"
 
 [project.urls]
-Homepage = "https://github.com/lore2601/tper-cli"
-Documentation = "https://github.com/lore2601/tper-cli#readme"
-Issues = "https://github.com/lore2601/tper-cli/issues"
-Changelog = "https://github.com/lore2601/tper-cli/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/rolench/tper-cli"
+Documentation = "https://github.com/rolench/tper-cli#readme"
+Issues = "https://github.com/rolench/tper-cli/issues"
+Changelog = "https://github.com/rolench/tper-cli/blob/main/CHANGELOG.md"
 
 [dependency-groups]
 dev = [

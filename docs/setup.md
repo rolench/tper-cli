@@ -50,5 +50,5 @@ Filing a complaint needs your personal details, exactly as the TPER form asks fo
 | `placeNotFound` / `ambiguous` on a fare place | The zone calculator only knows municipality-level names. `tper fare places TEXT` lists them; or pass `--zones N`. |
 | `stopNotFound` | Hello Bus does not manage that stop code. Find the right one with `tper bus stops search`. |
 | `message: "OGGI NESSUNA ALTRA CORSA…"` | Not an error: no more runs of that line at that stop today. |
-| `formChanged` (exit 1) | TPER changed a page this CLI reads. Run `tper doctor`, then please [open an issue](https://github.com/lore2601/tper-cli/issues). |
+| `formChanged` (exit 1) | TPER changed a page this CLI reads. Run `tper doctor`, then please [open an issue](https://github.com/rolench/tper-cli/issues). |
 | `profileMissing` (exit 2) | Run `tper claim profile init` in a terminal. |

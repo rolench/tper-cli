@@ -72,5 +72,5 @@ through `--dry-run` / `--yes`.
 
 ## Suggesting something
 
-Open a [feature request](https://github.com/lore2601/tper-cli/issues/new?template=feature_request.yml)
+Open a [feature request](https://github.com/rolench/tper-cli/issues/new?template=feature_request.yml)
 with the official source that would provide the data and a link to its terms.

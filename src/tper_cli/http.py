@@ -16,7 +16,7 @@ from tper_cli import __version__
 from tper_cli.errors import NetworkError, UpstreamError
 
 USER_AGENT = (
-    f"Mozilla/5.0 (compatible; tper-cli/{__version__}; +https://github.com/lore2601/tper-cli)"
+    f"Mozilla/5.0 (compatible; tper-cli/{__version__}; +https://github.com/rolench/tper-cli)"
 )
 
 # Hosts the CLI is allowed to talk to (and to be redirected to).

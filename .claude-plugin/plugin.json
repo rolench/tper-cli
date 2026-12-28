@@ -5,8 +5,8 @@
   "author": {
     "name": "Lorenzo Magnanelli"
   },
-  "homepage": "https://github.com/lore2601/tper-cli",
-  "repository": "https://github.com/lore2601/tper-cli",
+  "homepage": "https://github.com/rolench/tper-cli",
+  "repository": "https://github.com/rolench/tper-cli",
   "license": "Apache-2.0",
   "keywords": ["tper", "bologna", "ferrara", "public-transport", "bus", "fares", "skills"]
 }

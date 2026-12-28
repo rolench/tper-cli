@@ -82,7 +82,7 @@ For an unattended agent that should never contact TPER on your behalf, set `TPER
 
 - **Claude Code plugin:**
   ```
-  /plugin marketplace add lore2601/tper-cli
+  /plugin marketplace add rolench/tper-cli
   /plugin install tper@tper-cli
   ```
 - **Manual:** copy `skills/tper/` to `~/.claude/skills/tper/`. For other agents, add the content of `skills/tper/SKILL.md` to `AGENTS.md` / `GEMINI.md`.

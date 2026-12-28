@@ -65,8 +65,8 @@ All notable changes to this project are documented here. The format follows
 - A weekly workflow that runs contract tests against the real services and compares the bundled
   price list with tper.it.
 
-[Unreleased]: https://github.com/lore2601/tper-cli/compare/v0.2.2...HEAD
-[0.2.2]: https://github.com/lore2601/tper-cli/compare/v0.2.1...v0.2.2
-[0.2.1]: https://github.com/lore2601/tper-cli/releases/tag/v0.2.1
-[0.2.0]: https://github.com/lore2601/tper-cli/releases/tag/v0.2.0
-[0.1.0]: https://github.com/lore2601/tper-cli/releases/tag/v0.1.0
+[Unreleased]: https://github.com/rolench/tper-cli/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/rolench/tper-cli/compare/v0.2.1...v0.2.2
+[0.2.1]: https://github.com/rolench/tper-cli/releases/tag/v0.2.1
+[0.2.0]: https://github.com/rolench/tper-cli/releases/tag/v0.2.0
+[0.1.0]: https://github.com/rolench/tper-cli/releases/tag/v0.1.0
