@@ -59,7 +59,8 @@ def group(
     """Run as an MCP server, for Claude Desktop and other MCP clients.
 
     The client starts this command by itself and talks to it over stdio. The tools only read:
-    complaints stay on the command line. Needs the `mcp` extra: pipx install "tper-cli[mcp]".
+    complaints stay on the command line. Needs the `mcp` extra: pipx install
+    "tper-cli[mcp] @ git+https://github.com/rolench/tper-cli@mcp".
 
     With --http it serves http://HOST:PORT/mcp, for a server used from claude.ai or a phone: see
     "Remote server" in the README. Needs the `remote` extra, and TPER_MCP_* variables that say
@@ -91,7 +92,7 @@ def group(
         extra = "remote" if over_http else "mcp"
         raise SetupError(
             f"This mode needs the optional '{extra}' dependency",
-            hint=f"Install it with: pipx install --force 'tper-cli[{extra}]'",
+            hint=f"Install it with: pipx install --force 'tper-cli[{extra}] @ git+https://github.com/rolench/tper-cli@mcp'",
             reason="missingDependency",
         ) from exc
     if over_http:
