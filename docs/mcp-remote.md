@@ -85,7 +85,7 @@ Anyone can sign in with Google or GitHub, but only the accounts you list get an 
 |---|---|
 | `TPER_MCP_OAUTH` | `google` or `github` |
 | `TPER_MCP_OAUTH_CLIENT_ID`, `TPER_MCP_OAUTH_CLIENT_SECRET` | From the OAuth application you create, see below |
-| `TPER_MCP_ALLOWED_USERS` | Separated by commas. Google: e-mail addresses. GitHub: user names or, better, numeric ids (`https://api.github.com/users/NAME`), which cannot pass to someone else |
+| `TPER_MCP_ALLOWED_USERS` | Separated by commas. Google: e-mail addresses. GitHub: user names or, better, numeric ids (`https://api.github.com/users/NAME`), which cannot pass to someone else. A user name made only of digits is not accepted: use its id |
 | `TPER_MCP_PUBLIC_URL` | Required: the public address, `https://`, without a path |
 
 - **GitHub:** *Settings → Developer settings → OAuth Apps → New OAuth App*. Authorization callback URL: `https://tper.example.com/auth/callback`.

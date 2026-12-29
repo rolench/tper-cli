@@ -103,7 +103,8 @@ jobs:
           VIRTUAL_ENV=/tmp/smoke uv pip install "$(echo dist/*.whl)[mcp]"
           /tmp/smoke/bin/tper mcp < /dev/null  # starts, and stops when the client leaves
           VIRTUAL_ENV=/tmp/smoke uv pip install "$(echo dist/*.whl)[remote]"
-          if /tmp/smoke/bin/tper mcp --http --host 0.0.0.0; then exit 1; fi  # open by mistake: must refuse
+          # open by mistake: must refuse, and for that reason
+          (/tmp/smoke/bin/tper mcp --http --host 0.0.0.0 2>&1 || true) | grep -q unsafeOrInvalidSetup
       - name: Build and start the container image
         run: |
           docker build -t tper-mcp .
