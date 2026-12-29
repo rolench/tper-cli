@@ -50,8 +50,6 @@ through `--dry-run` / `--yes`.
 - **Complaint from the facts.** Draft the complaint text from a line, a time and the delay
   observed on the boards, for the user to review before sending.
 - **Shell completions** (bash, zsh, fish) and compact output for `fzf` or a status bar.
-- **Remote MCP server.** `tper mcp` is local only. Serving claude.ai or a phone needs HTTP,
-  authentication and leaving out the RFI boards, whose terms forbid redistribution.
 
 ## Quality and upkeep
 

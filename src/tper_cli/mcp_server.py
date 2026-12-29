@@ -6,7 +6,8 @@ validation and errors are exactly those of the command line, and nothing a comma
 corrupt the protocol stream.
 
 Which commands are exposed is an explicit list in ``mcp_tools.py``. The ``mcp`` package is an
-optional extra: it is imported only when the server starts.
+optional extra: it is imported only when the server starts. This module serves over stdio;
+``mcp_http.py`` serves the public part of the same tools over HTTP.
 """
 
 from __future__ import annotations
@@ -14,8 +15,10 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
-from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+import time
+from collections import deque
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any
 
 import click
@@ -28,10 +31,17 @@ FIELDS_HELP = "Comma-separated output fields to keep (dotted paths allowed), to 
 
 @dataclass(frozen=True)
 class Tool:
-    """How one CLI command is exposed. ``help`` replaces the help of a parameter."""
+    """How one CLI command is exposed. ``help`` replaces the help of a parameter.
+
+    ``local_only`` tools and ``local_params`` read sources whose terms forbid redistribution:
+    they are for the person at this computer, and the HTTP server leaves them out.
+    """
 
     command: str
     help: Mapping[str, str] = field(default_factory=dict)
+    local_only: bool = False
+    local_params: tuple[str, ...] = ()
+    hide: tuple[str, ...] = ()
 
     @property
     def name(self) -> str:
@@ -44,6 +54,10 @@ class Outcome:
 
     texts: list[str]
     is_error: bool
+
+
+def remote_tools(tools: Sequence[Tool]) -> list[Tool]:
+    return [replace(t, hide=(*t.hide, *t.local_params)) for t in tools if not t.local_only]
 
 
 class ArgumentError(ValueError):
@@ -66,14 +80,15 @@ def _long_flag(option: click.Option) -> str:
     return max(option.opts, key=len)
 
 
-def parameters(command: click.Command) -> dict[str, click.Parameter]:
+def parameters(tool: Tool, command: click.Command) -> dict[str, click.Parameter]:
     """Parameters by public name: the flag without dashes (``--from`` is ``from``)."""
-    return {
+    named = {
         _long_flag(p).lstrip("-").replace("-", "_")
         if isinstance(p, click.Option)
         else str(p.name): p
         for p in command.params
     }
+    return {name: p for name, p in named.items() if name not in tool.hide}
 
 
 def _type_schema(kind: click.ParamType[Any]) -> dict[str, Any]:
@@ -110,7 +125,7 @@ def _property(param: click.Parameter, help_text: str | None) -> dict[str, Any]:
 
 
 def input_schema(tool: Tool, command: click.Command) -> dict[str, Any]:
-    params = parameters(command)
+    params = parameters(tool, command)
     properties = {name: _property(p, tool.help.get(name)) for name, p in params.items()}
     properties["fields"] = {"type": "string", "description": FIELDS_HELP}
     schema: dict[str, Any] = {
@@ -158,7 +173,7 @@ def build_argv(tool: Tool, command: click.Command, arguments: Mapping[str, Any])
     value that starts with a dash can never be read as another option.
     """
     given = {k: v for k, v in arguments.items() if v is not None}
-    params = parameters(command)
+    params = parameters(tool, command)
     if unknown := sorted(set(given) - {*params, "fields"}):
         raise ArgumentError(f"Unknown parameters: {', '.join(unknown)}")
     if missing := [name for name, p in params.items() if p.required and name not in given]:
@@ -226,20 +241,45 @@ async def run_cli(argv: Sequence[str], *, env: Mapping[str, str], timeout: float
 
 
 class Dispatcher:
-    """Runs tool calls, one at a time: the commands share the open data cache on disk."""
+    """Runs tool calls, at most ``parallel`` together and ``per_minute`` in any minute."""
 
     def __init__(
-        self, root: click.Command, tools: Sequence[Tool], *, env: Mapping[str, str], timeout: float
+        self,
+        root: click.Command,
+        tools: Sequence[Tool],
+        *,
+        env: Mapping[str, str],
+        timeout: float,
+        parallel: int = 1,
+        per_minute: int | None = None,
+        clock: Callable[[], float] = time.monotonic,
     ) -> None:
         import anyio
 
         self.root = root
         self.tools = {t.name: t for t in tools}
         self.catalog = tool_catalog(root, tools)
-        # No tool sends anything to TPER; read-only mode makes sure of it.
-        self.env = {**env, "TPER_READ_ONLY": "1"}
+        # No tool sends anything to TPER; read-only mode makes sure of it. The secrets that
+        # protect the HTTP server are of no use to the commands.
+        kept = {k: v for k, v in env.items() if not k.startswith("TPER_MCP_")}
+        self.env = {**kept, "TPER_READ_ONLY": "1"}
         self.timeout = timeout
-        self._lock = anyio.Lock()
+        self.per_minute = per_minute
+        self.clock = clock
+        self._recent: deque[float] = deque()
+        self._slots = anyio.CapacityLimiter(parallel)
+
+    def _over_limit(self) -> bool:
+        """Count a call. The limit is for everybody: claude.ai hides who is calling."""
+        if self.per_minute is None:
+            return False
+        now = self.clock()
+        while self._recent and now - self._recent[0] >= 60:
+            self._recent.popleft()
+        if len(self._recent) >= self.per_minute:
+            return True
+        self._recent.append(now)
+        return False
 
     async def call(self, name: str, arguments: Mapping[str, Any]) -> Outcome:
         tool = self.tools.get(name)
@@ -249,7 +289,13 @@ class Dispatcher:
             argv = build_argv(tool, find_command(self.root, tool.command), arguments)
         except ArgumentError as exc:
             return _failure("invalidArgument", str(exc))
-        async with self._lock:
+        if self._over_limit():
+            return _failure(
+                "rateLimited",
+                f"This server accepts {self.per_minute} calls a minute",
+                "Wait a minute before trying again. Do not retry in a loop.",
+            )
+        async with self._slots:
             return await run_cli(argv, env=self.env, timeout=self.timeout)
 
 

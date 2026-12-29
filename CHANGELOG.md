@@ -10,6 +10,10 @@ All notable changes to this project are documented here. The format follows
 
 - `tper mcp`: a local MCP server (stdio) with the 19 read-only commands as tools, for Claude
   Desktop and other clients that do not run shell commands. Needs the `mcp` extra.
+- `tper mcp --http`: the same server over HTTP, for claude.ai and phones, with a `Dockerfile` and a
+  guide (`docs/mcp-remote.md`). Access with a token or, if asked for with `--public`, open; calls
+  are limited. Train boards and rail notices are left out, because their terms forbid
+  redistribution.
 - `tper zones list [--city CITY]`: the fare zones, with kind, urban area, stops and lines.
 - `tper zones get ZONE`: the localities, stops and lines of a zone, by code, name or locality.
 - `bus line` tells apart the lines of two cities that share a number (1, 2, 4, 9, 11, 13, 21):
@@ -20,6 +24,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Cache files are replaced in one step, so commands running together cannot read half a file.
 - `fare zones`, `quote` and `compare` failed for trips inside an urban area, such as Bologna to
   San Lazzaro. They now report the urban network and its prices.
 - When the zone calculator refuses a trip, the error includes its explanation.

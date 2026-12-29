@@ -30,6 +30,13 @@ Never ask for personal data.
 10. Flags in hints, such as --city, are the parameters of the tools.
 """
 
+# Said first by the HTTP server.
+REMOTE_NOTE = """\
+Live train boards and rail notices are not available on this remote server: rule 4 does not \
+apply. For them, send the user to the RFI and Trenitalia sites.
+
+"""
+
 _STOP = {"stop": "A stop code (4476), or a name that identifies exactly one stop."}
 _LINE = {"line": "The line, e.g. 11, 27A or 101."}
 _PLACE = "A municipality, e.g. Bologna or San Giovanni in Persiceto. See tper_fare_places."
@@ -41,11 +48,11 @@ TOOLS = (
     Tool("bus stops get", help=_STOP),
     Tool("bus lines"),
     Tool("bus line", help=_LINE),
-    Tool("rail board", help={"station": "Station name, e.g. Bologna Centrale."}),
-    Tool("rail train", help={"number": "Train number, e.g. 70001."}),
+    Tool("rail board", help={"station": "Station name, e.g. Bologna Centrale."}, local_only=True),
+    Tool("rail train", help={"number": "Train number, e.g. 70001."}, local_only=True),
     Tool("rail lines"),
-    Tool("rail stations"),
-    Tool("rail alerts"),
+    Tool("rail stations", local_params=("rfi",)),
+    Tool("rail alerts", local_only=True),
     Tool("fare places", help={"query": "Part of the name of a place."}),
     Tool("fare zones", help={"origin": _PLACE, "destination": _PLACE}),
     Tool("fare quote", help={"from": _PLACE, "to": _PLACE}),

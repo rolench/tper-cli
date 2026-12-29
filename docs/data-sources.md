@@ -1,6 +1,6 @@
 # Data sources, terms and what is not included
 
-`tper` talks to a short list of hosts (the allowlist is in [`http.py`](../src/tper_cli/http.py)): `tper.it`, `solweb.tper.it`, `hellobuswsweb.tper.it`, `trenitalia.com`, and TPER's static file host. Every request carries an honest User-Agent (`Mozilla/5.0 (compatible; tper-cli/x.y; +https://github.com/rolench/tper-cli)`), uses timeouts and a few retries, and is made on your behalf from your own computer. There is no scraping farm, no proxy and no attempt to look like a browser.
+`tper` talks to a short list of hosts (the allowlist is in [`http.py`](../src/tper_cli/http.py)): `tper.it`, `solweb.tper.it`, `hellobuswsweb.tper.it`, `trenitalia.com`, and TPER's static file host. Every request carries an honest User-Agent (`Mozilla/5.0 (compatible; tper-cli/x.y; +https://github.com/rolench/tper-cli)`), uses timeouts and a few retries, and is made on your behalf from your own computer, or from your server if you run the [remote MCP server](mcp-remote.md), which leaves out the RFI and Trenitalia sources. There is no scraping farm, no proxy and no attempt to look like a browser.
 
 | Source | Used for | How it is read | Terms |
 |---|---|---|---|

@@ -1,4 +1,4 @@
-"""``tper mcp``: serve the read-only commands as an MCP server over stdio."""
+"""``tper mcp``: serve the read-only commands as an MCP server, over stdio or HTTP."""
 
 from __future__ import annotations
 
@@ -9,8 +9,10 @@ import click
 from tper_cli import __version__, mcp_server, mcp_tools
 from tper_cli.commands._common import pass_app
 from tper_cli.context import AppContext
-from tper_cli.errors import SetupError
+from tper_cli.errors import SetupError, ValidationError
 from tper_cli.output import info
+
+REMOTE_PARALLEL = 4
 
 
 @click.command("mcp")
@@ -21,23 +23,68 @@ from tper_cli.output import info
     show_default=True,
     help="Seconds before a tool call is stopped.",
 )
+@click.option("--http", "over_http", is_flag=True, help="Serve over HTTP instead of stdio.")
+@click.option(
+    "--host", default="127.0.0.1", show_default=True, help="With --http: address to listen on."
+)
+@click.option(
+    "--port",
+    type=click.IntRange(1, 65535),
+    default=8000,
+    show_default=True,
+    help="With --http: port to listen on.",
+)
+@click.option("--public", is_flag=True, help="With --http: let anybody in, without TPER_MCP_TOKEN.")
+@click.option(
+    "--max-per-minute",
+    type=click.IntRange(min=1),
+    default=60,
+    show_default=True,
+    help="With --http: tool calls accepted in a minute, from all users together.",
+)
 @click.option("--list-tools", is_flag=True, help="Print the tools as JSON and exit.")
 @pass_app
 @click.pass_context
-def group(ctx: click.Context, app: AppContext, timeout: int, list_tools: bool) -> None:
-    """Run as a local MCP server, for Claude Desktop and other MCP clients.
+def group(
+    ctx: click.Context,
+    app: AppContext,
+    timeout: int,
+    over_http: bool,
+    host: str,
+    port: int,
+    public: bool,
+    max_per_minute: int,
+    list_tools: bool,
+) -> None:
+    """Run as an MCP server, for Claude Desktop and other MCP clients.
 
     The client starts this command by itself and talks to it over stdio. The tools only read:
     complaints stay on the command line. Needs the `mcp` extra: pipx install "tper-cli[mcp]".
+
+    With --http it serves http://HOST:PORT/mcp, for a server used from claude.ai or a phone: see
+    docs/mcp-remote.md. Train boards and rail notices are left out, because their terms forbid
+    redistribution.
     """
     root = ctx.find_root().command
+    tools = mcp_server.remote_tools(mcp_tools.TOOLS) if over_http else list(mcp_tools.TOOLS)
     if list_tools:
-        app.printer.item({"tools": mcp_server.tool_catalog(root, mcp_tools.TOOLS)})
+        app.printer.item({"tools": mcp_server.tool_catalog(root, tools)})
         return
     try:
-        dispatcher = mcp_server.Dispatcher(root, mcp_tools.TOOLS, env=app.env, timeout=timeout)
+        if over_http:
+            from tper_cli import mcp_http
+        dispatcher = mcp_server.Dispatcher(
+            root,
+            tools,
+            env=app.env,
+            timeout=timeout,
+            parallel=REMOTE_PARALLEL if over_http else 1,
+            per_minute=max_per_minute if over_http else None,
+        )
         server = mcp_server.build_server(
-            dispatcher, version=__version__, instructions=mcp_tools.INSTRUCTIONS
+            dispatcher,
+            version=__version__,
+            instructions=(mcp_tools.REMOTE_NOTE if over_http else "") + mcp_tools.INSTRUCTIONS,
         )
     except ImportError as exc:
         raise SetupError(
@@ -45,6 +92,16 @@ def group(ctx: click.Context, app: AppContext, timeout: int, list_tools: bool) -
             hint="Install it with: pipx install --force 'tper-cli[mcp]'",
             reason="missingDependency",
         ) from exc
+    if over_http:
+        try:
+            settings = mcp_http.RemoteSettings.from_env(app.env)
+            mcp_http.check_exposure(settings, host, public=public)
+        except mcp_http.RemoteConfigError as exc:
+            raise ValidationError(
+                str(exc), hint="See docs/mcp-remote.md.", reason="unsafeOrInvalidSetup"
+            ) from exc
+        mcp_http.serve_http(server, settings, host=host, port=port)
+        return
     if sys.stdin.isatty():
         info("Waiting for an MCP client on stdin (Ctrl-C to stop). See the README.")
     mcp_server.serve(server)
