@@ -31,7 +31,7 @@ after touching a parser.
 - **stdout is data only.** Diagnostics go to stderr. Every failure raises a `TperError`
   subclass, which maps to a documented exit code.
 - **Official, polite sources only.** Every request goes through `Http` (honest User-Agent,
-  timeouts, host allowlist). A new host needs a line in `docs/data-sources.md` saying why it is
+  timeouts, host allowlist). A new host needs a line in the README ("Where the data comes from") saying why it is
   allowed and under which terms. If a service blocks polite clients, it stays out: do not add
   browser impersonation, proxies or other workarounds.
 - **Anything that sends data to TPER goes through `AppContext.guard_write`**: policy,
@@ -44,7 +44,7 @@ after touching a parser.
 - **Keep dependencies light.** `click`, `requests`, `defusedxml`. No browser automation, no
   HTML parsing library: `htmlutil.py` is enough for what is parsed.
 - **Keep default output compact.** Add detail behind `--full` / `--raw`.
-- Update `README.md`, `docs/`, `skills/tper/SKILL.md` and `CHANGELOG.md` (Unreleased) for
+- Update `README.md`, `skills/tper/SKILL.md` and `CHANGELOG.md` (Unreleased) for
   user-facing changes.
 
 ## When prices change

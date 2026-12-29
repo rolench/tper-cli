@@ -19,6 +19,7 @@ from tper_cli import search
 from tper_cli.areas import CAPITAL_ZONES, urban_area
 from tper_cli.data.catalog import Catalog
 from tper_cli.errors import UpstreamError
+from tper_cli.files import write_atomic
 from tper_cli.http import Http
 from tper_cli.webforms import WebFormPage, combo, load, submit
 
@@ -113,8 +114,7 @@ class ZoneCalculator:
         return data if isinstance(data, dict) else {}
 
     def _write(self, path: Path, data: dict[str, object]) -> None:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(data, indent=1), encoding="utf-8")
+        write_atomic(path, json.dumps(data, indent=1).encode())
 
     def _fresh(self, stamp: object) -> bool:
         try:

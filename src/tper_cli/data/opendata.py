@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from tper_cli.errors import NetworkError, SetupError, TperError, UpstreamError
+from tper_cli.files import write_atomic
 from tper_cli.http import Http
 
 BASE = "https://solweb.tper.it/web/tools/open-data"
@@ -74,10 +75,7 @@ class OpenDataStore:
         return data if isinstance(data, dict) else {"checkedAt": None, "datasets": {}}
 
     def _save_manifest(self, manifest: dict[str, Any]) -> None:
-        self.dir.mkdir(parents=True, exist_ok=True)
-        tmp = self.manifest_path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-        tmp.replace(self.manifest_path)
+        write_atomic(self.manifest_path, json.dumps(manifest, indent=2).encode())
 
     def _fresh(self, manifest: dict[str, Any]) -> bool:
         checked = manifest.get("checkedAt")
@@ -139,11 +137,10 @@ class OpenDataStore:
             target = self._file(name, version)
             current = datasets.get(name) or {}
             if force or current.get("version") != version or not target.is_file():
-                self.dir.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(self._download(name, version))
+                write_atomic(target, self._download(name, version))
                 for old in self.dir.glob(f"{name}_*.csv"):
                     if old != target:
-                        old.unlink()
+                        old.unlink(missing_ok=True)
                 datasets[name] = {"version": version, "fetchedAt": self.now().isoformat()}
                 self._tables.pop(name, None)
         self._save_manifest({"checkedAt": self.now().isoformat(), "datasets": datasets})

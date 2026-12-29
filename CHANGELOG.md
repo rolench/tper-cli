@@ -6,10 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-29
+
 ### Added
 
-- `tper mcp`: a local MCP server (stdio) with the 19 read-only commands as tools, for Claude
-  Desktop and other clients that do not run shell commands. Needs the `mcp` extra.
 - `tper zones list [--city CITY]`: the fare zones, with kind, urban area, stops and lines.
 - `tper zones get ZONE`: the localities, stops and lines of a zone, by code, name or locality.
 - `bus line` tells apart the lines of two cities that share a number (1, 2, 4, 9, 11, 13, 21):
@@ -20,6 +20,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Cache files are replaced in one step, so commands running together cannot read half a file.
 - `fare zones`, `quote` and `compare` failed for trips inside an urban area, such as Bologna to
   San Lazzaro. They now report the urban network and its prices.
 - When the zone calculator refuses a trip, the error includes its explanation.
@@ -91,7 +92,8 @@ All notable changes to this project are documented here. The format follows
 - A weekly workflow that runs contract tests against the real services and compares the bundled
   price list with tper.it.
 
-[Unreleased]: https://github.com/rolench/tper-cli/compare/v0.2.3...HEAD
+[Unreleased]: https://github.com/rolench/tper-cli/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/rolench/tper-cli/compare/v0.2.3...v0.3.0
 [0.2.3]: https://github.com/rolench/tper-cli/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/rolench/tper-cli/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/rolench/tper-cli/releases/tag/v0.2.1
