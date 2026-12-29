@@ -5,14 +5,14 @@ WORKDIR /src
 COPY pyproject.toml uv.lock README.md LICENSE ./
 COPY src ./src
 ENV UV_PROJECT_ENVIRONMENT=/opt/venv UV_PYTHON=/usr/local/bin/python UV_LINK_MODE=copy
-RUN uv sync --locked --no-dev --no-editable --extra mcp --no-cache
+RUN uv sync --locked --no-dev --no-editable --extra remote --no-cache
 
 FROM python:3.13-slim
 RUN useradd --uid 10001 --home-dir /data --no-create-home app \
     && install -d -m 700 -o app -g app /data
 COPY --from=build /opt/venv /opt/venv
-# Only the cache of the public data is written, under /data.
-ENV PATH=/opt/venv/bin:$PATH HOME=/data PYTHONUNBUFFERED=1
+# Only the cache of the public data is written, under /data: cached public data, and the state of the OAuth logins.
+ENV PATH=/opt/venv/bin:$PATH HOME=/data FASTMCP_HOME=/data/fastmcp PYTHONUNBUFFERED=1
 USER app
 WORKDIR /data
 VOLUME /data

@@ -32,8 +32,8 @@ reads public information. The main risks are:
   to a fixed allowlist of hosts, including across redirects.
 - **Hostile XML** in feeds (entity expansion). Feeds are parsed with `defusedxml`.
 - **The remote MCP server** (`tper mcp --http`, optional). It serves only public information and
-  no tool can change anything. Beyond localhost it starts only with a token or with an explicit
-  `--public`, and it limits the number of calls. Ways around these checks are in scope. See
+  no tool can change anything. Beyond localhost it starts only with a token, a login restricted
+  to listed accounts or an explicit `--public`, and it limits the number of calls. Ways around these checks are in scope. See
   `docs/mcp-remote.md`.
 
 Out of scope: vulnerabilities in the TPER or Trenitalia services themselves, and a compromised

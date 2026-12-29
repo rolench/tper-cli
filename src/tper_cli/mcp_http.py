@@ -2,7 +2,9 @@
 
 What it serves is public, so authentication is optional, but an open server must be asked for
 explicitly (``--public``). In both cases the number of calls is limited: they all reach TPER
-from the address of this server. Import this module lazily: ``mcp`` is an optional extra.
+from the address of this server. Who may enter is decided
+by whoever runs the server: a shared token, or Google or GitHub accounts from a list. Import
+this module lazily: ``fastmcp`` is an optional extra.
 """
 
 from __future__ import annotations
@@ -11,26 +13,39 @@ import hmac
 import ipaddress
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from typing import Any
 from urllib.parse import urlsplit
 
-from mcp.server.transport_security import TransportSecuritySettings
+from fastmcp import FastMCP
+from fastmcp.server.auth import AccessToken, AuthProvider, MultiAuth, TokenVerifier
+from fastmcp.server.auth.providers.github import GitHubProvider
+from fastmcp.server.auth.providers.google import GoogleProvider
+from fastmcp.tools.base import Tool as FastMCPTool
+from fastmcp.tools.base import ToolResult
+from mcp.types import TextContent, ToolAnnotations
+from pydantic import PrivateAttr
 from starlette.requests import Request
 from starlette.responses import JSONResponse
-from starlette.routing import Route
 
-if TYPE_CHECKING:
-    from mcp.server.lowlevel import Server
-    from starlette.types import ASGIApp, Receive, Scope, Send
+from tper_cli.mcp_server import Dispatcher
 
 PATH = "/mcp"
 MIN_TOKEN_LENGTH = 32
 MAX_BODY_BYTES = 64 * 1024  # tool calls are a few hundred bytes
-LOCAL_HOSTS = ("localhost", "127.0.0.1", "[::1]")
+TOKEN_CACHE_SECONDS = 300
+PROVIDERS = ("google", "github")
 
 
 class RemoteConfigError(ValueError):
     """The server would be unsafe, or cannot work, with these settings."""
+
+
+@dataclass(frozen=True)
+class OAuthSettings:
+    provider: str
+    client_id: str
+    client_secret: str
+    users: frozenset[str]
 
 
 @dataclass(frozen=True)
@@ -39,6 +54,7 @@ class RemoteSettings:
 
     token: str | None = None
     public_url: str | None = None
+    oauth: OAuthSettings | None = None
 
     @classmethod
     def from_env(cls, env: Mapping[str, str]) -> RemoteSettings:
@@ -55,7 +71,30 @@ class RemoteSettings:
                 raise RemoteConfigError(
                     "TPER_MCP_PUBLIC_URL must look like https://tper.example.com, without a path"
                 )
-        return cls(token or None, url or None)
+        return cls(token or None, url or None, _oauth_from_env(env))
+
+    @property
+    def authenticated(self) -> bool:
+        return bool(self.token or self.oauth)
+
+
+def _oauth_from_env(env: Mapping[str, str]) -> OAuthSettings | None:
+    def get(name: str) -> str:
+        return env.get(f"TPER_MCP_{name}", "").strip()
+
+    provider = get("OAUTH").lower()
+    if not provider:
+        return None
+    if provider not in PROVIDERS:
+        raise RemoteConfigError(f"TPER_MCP_OAUTH must be one of: {', '.join(PROVIDERS)}")
+    users = frozenset(u for name in get("ALLOWED_USERS").split(",") if (u := name.strip().lower()))
+    needed = ("OAUTH_CLIENT_ID", "OAUTH_CLIENT_SECRET", "PUBLIC_URL")
+    missing = [f"TPER_MCP_{name}" for name in needed if not get(name)]
+    if not users:
+        missing.append("TPER_MCP_ALLOWED_USERS")
+    if missing:
+        raise RemoteConfigError(f"Signing in also needs {', '.join(missing)}")
+    return OAuthSettings(provider, get("OAUTH_CLIENT_ID"), get("OAUTH_CLIENT_SECRET"), users)
 
 
 def is_loopback(host: str) -> bool:
@@ -69,66 +108,148 @@ def is_loopback(host: str) -> bool:
 
 def check_exposure(settings: RemoteSettings, host: str, *, public: bool) -> None:
     """An open server beyond this computer must be a choice, not an oversight."""
-    if public and settings.token:
-        raise RemoteConfigError("--public and TPER_MCP_TOKEN exclude each other: choose one")
+    if public and settings.authenticated:
+        raise RemoteConfigError(
+            "--public lets anybody in: remove it, or remove TPER_MCP_TOKEN and TPER_MCP_OAUTH"
+        )
     # A public address means that a proxy or a tunnel stands in front of localhost.
-    if settings.token or public or (is_loopback(host) and not settings.public_url):
+    if settings.authenticated or public or (is_loopback(host) and not settings.public_url):
         return
     raise RemoteConfigError(
-        "Anybody could use this server: set TPER_MCP_TOKEN, or pass --public if that is intended"
+        "Anybody could use this server: set TPER_MCP_TOKEN or TPER_MCP_OAUTH, or pass "
+        "--public if that is intended"
     )
 
 
-class BearerToken:
-    """Lets in only the requests that carry the token. ``/health`` stays open."""
-
-    def __init__(self, app: ASGIApp, token: str) -> None:
-        self.app = app
-        self.expected = f"Bearer {token}".encode()
-
-    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if scope["type"] == "http" and scope["path"] != "/health":
-            given = dict(scope["headers"]).get(b"authorization", b"")
-            if not hmac.compare_digest(given, self.expected):
-                refused = JSONResponse(
-                    {"error": "unauthorized"}, 401, headers={"WWW-Authenticate": "Bearer"}
-                )
-                await refused(scope, receive, send)
-                return
-        await self.app(scope, receive, send)
+# ------------------------------------------------------------------------ authentication
 
 
-def transport_security(settings: RemoteSettings, host: str) -> TransportSecuritySettings:
-    """The Host check stops web pages from reaching a server on localhost (DNS rebinding)."""
-    if not settings.public_url and not is_loopback(host):
-        return TransportSecuritySettings(enable_dns_rebinding_protection=False)
-    hosts = [h for name in LOCAL_HOSTS for h in (name, f"{name}:*")]
-    origins = [f"http://{name}:*" for name in LOCAL_HOSTS]
+class SecretVerifier(TokenVerifier):
+    """Accepts one long-lived bearer token, which grants the given scopes."""
+
+    def __init__(self, secret: str, scopes: list[str]) -> None:
+        super().__init__()
+        self._secret = secret.encode()
+        self._scopes = scopes
+
+    async def verify_token(self, token: str) -> AccessToken | None:
+        if not hmac.compare_digest(token.encode("utf-8", "replace"), self._secret):
+            return None
+        return AccessToken(token=token, client_id="static-token", scopes=self._scopes)
+
+
+def google_user(claims: Mapping[str, Any]) -> set[str]:
+    if str(claims.get("email_verified")).lower() != "true" or not claims.get("email"):
+        return set()
+    return {str(claims["email"]).lower()}
+
+
+def github_user(claims: Mapping[str, Any]) -> set[str]:
+    """The user name and the numeric id, which (unlike the name) never changes hands."""
+    return {str(claims[key]).lower() for key in ("login", "sub") if claims.get(key)}
+
+
+class ListedGoogle(GoogleProvider):
+    """Google sign-in, for the listed e-mail addresses only."""
+
+    allowed_users: frozenset[str] = frozenset()
+
+    async def load_access_token(self, token: str) -> Any:
+        access = await super().load_access_token(token)
+        return access if access and google_user(access.claims or {}) & self.allowed_users else None
+
+
+class ListedGitHub(GitHubProvider):
+    """GitHub sign-in, for the listed user names or numeric ids only."""
+
+    allowed_users: frozenset[str] = frozenset()
+
+    async def load_access_token(self, token: str) -> Any:
+        access = await super().load_access_token(token)
+        return access if access and github_user(access.claims or {}) & self.allowed_users else None
+
+
+def build_auth(settings: RemoteSettings) -> AuthProvider | None:
+    oauth = settings.oauth
+    if oauth is None:
+        return SecretVerifier(settings.token, []) if settings.token else None
+    common: dict[str, Any] = {
+        "client_id": oauth.client_id,
+        "client_secret": oauth.client_secret,
+        "base_url": settings.public_url,
+        "cache_ttl_seconds": TOKEN_CACHE_SECONDS,
+    }
+    # Only the identity is asked for: nothing of the account is read.
+    provider: ListedGoogle | ListedGitHub
+    if oauth.provider == "google":
+        email = "https://www.googleapis.com/auth/userinfo.email"
+        provider = ListedGoogle(required_scopes=["openid", email], **common)
+    else:
+        provider = ListedGitHub(required_scopes=["read:user"], **common)
+    provider.allowed_users = oauth.users
+    if not settings.token:
+        return provider
+    verifier = SecretVerifier(settings.token, provider.required_scopes)
+    return MultiAuth(server=provider, verifiers={"static-token": verifier})
+
+
+# -------------------------------------------------------------------------------- server
+
+
+class CliTool(FastMCPTool):
+    """A FastMCP tool that hands its arguments to the dispatcher, which validates them."""
+
+    _dispatcher: Dispatcher = PrivateAttr()
+
+    async def run(self, arguments: dict[str, Any]) -> ToolResult:
+        outcome = await self._dispatcher.call(self.name, arguments)
+        return ToolResult(
+            content=[TextContent(type="text", text=t) for t in outcome.texts],
+            is_error=outcome.is_error,
+        )
+
+
+def build_http_server(
+    dispatcher: Dispatcher, settings: RemoteSettings, *, version: str, instructions: str
+) -> FastMCP:
+    server = FastMCP("tper", version=version, instructions=instructions, auth=build_auth(settings))
+    for entry in dispatcher.catalog:
+        tool = CliTool(
+            name=entry["name"],
+            description=entry["description"],
+            parameters=entry["inputSchema"],
+            annotations=ToolAnnotations.model_validate(entry["annotations"]),
+        )
+        tool._dispatcher = dispatcher
+        server.add_tool(tool)
+
+    @server.custom_route("/health", methods=["GET"])
+    async def health(_request: Request) -> JSONResponse:
+        return JSONResponse({"status": "ok"})
+
+    return server
+
+
+def build_app(server: FastMCP, settings: RemoteSettings) -> Any:
+    """Stateless: no session to lose when the server restarts. The Host check stops web pages
+    from reaching a server on localhost (DNS rebinding)."""
+    options: dict[str, Any] = {}
     if settings.public_url:
-        name = str(urlsplit(settings.public_url).hostname)
-        hosts += [name, f"{name}:*"]
-        origins.append(settings.public_url)
-    return TransportSecuritySettings(allowed_hosts=hosts, allowed_origins=origins)
-
-
-async def health(_request: Request) -> JSONResponse:
-    return JSONResponse({"status": "ok"})
-
-
-def build_app(server: Server[Any], settings: RemoteSettings, host: str) -> ASGIApp:
-    app = server.streamable_http_app(
-        streamable_http_path=PATH,
+        options["allowed_hosts"] = [urlsplit(settings.public_url).hostname]
+        # Behind a TLS proxy this server sees http://, so its own https:// origin must be listed.
+        options["allowed_origins"] = [settings.public_url]
+    return server.http_app(
+        path=PATH,
         json_response=True,
-        stateless_http=True,  # no session to lose when the server restarts
+        stateless_http=True,
         max_request_body_size=MAX_BODY_BYTES,
-        transport_security=transport_security(settings, host),
-        custom_starlette_routes=[Route("/health", health)],
+        host_origin_protection="auto",
+        **options,
     )
-    return BearerToken(app, settings.token) if settings.token else app
 
 
-def serve_http(server: Server[Any], settings: RemoteSettings, *, host: str, port: int) -> None:
+def serve_http(server: FastMCP, settings: RemoteSettings, *, host: str, port: int) -> None:
     import uvicorn
 
-    app = build_app(server, settings, host)
+    app = build_app(server, settings)
     uvicorn.run(app, host=host, port=port, access_log=False, server_header=False)

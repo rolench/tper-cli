@@ -46,6 +46,8 @@ Changelog = "https://github.com/rolench/tper-cli/blob/main/CHANGELOG.md"
 [project.optional-dependencies]
 # Needed only by `tper mcp` (MCP server mode).
 mcp = ["mcp>=2,<3"]
+# Needed only by `tper mcp --http` (remote MCP server).
+remote = ["fastmcp>=4.2,<5"]
 
 [dependency-groups]
 dev = [
@@ -57,6 +59,7 @@ dev = [
   "types-requests>=2.31",
   "types-defusedxml>=0.7",
   "mcp>=2,<3",
+  "fastmcp>=4.2,<5",
 ]
 
 [tool.hatch.version]

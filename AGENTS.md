@@ -11,7 +11,7 @@
   - `news.py` (RSS), `infomobility.py` (Trenitalia notices), `rfi.py` (live station boards: names, `placeId`, board parser).
   - `claim/`: profile (0600), claim model, ledger, Telerik helpers and the wizard (`form.py`).
   - `mcp_server.py`, `mcp_tools.py`: MCP tools derived from the click commands. A new command must be listed in `TOOLS` (read-only commands only) or in `EXCLUDED`. Mark it `local_only` if the terms of its source forbid redistribution.
-  - `mcp_http.py`: the same tools over HTTP (`tper mcp --http`), with a token or `--public`.
+  - `mcp_http.py`: the same tools over HTTP (`tper mcp --http`), with a token, a Google/GitHub login or `--public`.
   - `commands/*`: one click group or command per module. `cli.py`: root command and error handling.
 - Run `uv run ruff format src tests tools && uv run ruff check src tests tools && uv run mypy && uv run pytest` before finishing. Coverage must stay at or above 80%.
 - Anything that sends data to TPER must call `app.guard_write(...)`. Validate every argument in `validation.py`, and add tests for rejected input.

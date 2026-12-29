@@ -34,7 +34,7 @@ REMOTE_PARALLEL = 4
     show_default=True,
     help="With --http: port to listen on.",
 )
-@click.option("--public", is_flag=True, help="With --http: let anybody in, without TPER_MCP_TOKEN.")
+@click.option("--public", is_flag=True, help="With --http: let anybody in, with no token or login.")
 @click.option(
     "--max-per-minute",
     type=click.IntRange(min=1),
@@ -62,7 +62,8 @@ def group(
     complaints stay on the command line. Needs the `mcp` extra: pipx install "tper-cli[mcp]".
 
     With --http it serves http://HOST:PORT/mcp, for a server used from claude.ai or a phone: see
-    docs/mcp-remote.md. Train boards and rail notices are left out, because their terms forbid
+    docs/mcp-remote.md. Needs the `remote` extra, and TPER_MCP_* variables that say who may
+    enter. Train boards and rail notices are left out, because their terms forbid
     redistribution.
     """
     root = ctx.find_root().command
@@ -70,9 +71,8 @@ def group(
     if list_tools:
         app.printer.item({"tools": mcp_server.tool_catalog(root, tools)})
         return
+    instructions = (mcp_tools.REMOTE_NOTE if over_http else "") + mcp_tools.INSTRUCTIONS
     try:
-        if over_http:
-            from tper_cli import mcp_http
         dispatcher = mcp_server.Dispatcher(
             root,
             tools,
@@ -81,15 +81,17 @@ def group(
             parallel=REMOTE_PARALLEL if over_http else 1,
             per_minute=max_per_minute if over_http else None,
         )
-        server = mcp_server.build_server(
-            dispatcher,
-            version=__version__,
-            instructions=(mcp_tools.REMOTE_NOTE if over_http else "") + mcp_tools.INSTRUCTIONS,
-        )
+        if over_http:
+            from tper_cli import mcp_http
+        else:
+            server = mcp_server.build_server(
+                dispatcher, version=__version__, instructions=instructions
+            )
     except ImportError as exc:
+        extra = "remote" if over_http else "mcp"
         raise SetupError(
-            "The MCP server needs the optional 'mcp' dependency",
-            hint="Install it with: pipx install --force 'tper-cli[mcp]'",
+            f"This mode needs the optional '{extra}' dependency",
+            hint=f"Install it with: pipx install --force 'tper-cli[{extra}]'",
             reason="missingDependency",
         ) from exc
     if over_http:
@@ -100,7 +102,10 @@ def group(
             raise ValidationError(
                 str(exc), hint="See docs/mcp-remote.md.", reason="unsafeOrInvalidSetup"
             ) from exc
-        mcp_http.serve_http(server, settings, host=host, port=port)
+        remote = mcp_http.build_http_server(
+            dispatcher, settings, version=__version__, instructions=instructions
+        )
+        mcp_http.serve_http(remote, settings, host=host, port=port)
         return
     if sys.stdin.isatty():
         info("Waiting for an MCP client on stdin (Ctrl-C to stop). See the README.")
