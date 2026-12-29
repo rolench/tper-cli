@@ -78,6 +78,10 @@ tper news --category rail
 
 For an unattended agent that should never contact TPER on your behalf, set `TPER_READ_ONLY=1`.
 
+## MCP
+
+`tper mcp` offers the read-only commands to clients without a shell (see the [README](../README.md#mcp-server)). Each tool runs the CLI itself, so arguments, output and errors are the ones described above. `claim` is left out on purpose, and the server always runs with `TPER_READ_ONLY=1`.
+
 ## Installing the skill
 
 - **Claude Code plugin:**
