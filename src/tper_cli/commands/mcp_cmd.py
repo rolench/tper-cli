@@ -62,8 +62,8 @@ def group(
     complaints stay on the command line. Needs the `mcp` extra: pipx install "tper-cli[mcp]".
 
     With --http it serves http://HOST:PORT/mcp, for a server used from claude.ai or a phone: see
-    docs/mcp-remote.md. Needs the `remote` extra, and TPER_MCP_* variables that say who may
-    enter. Train boards and rail notices are left out, because their terms forbid
+    "Remote server" in the README. Needs the `remote` extra, and TPER_MCP_* variables that say
+    who may enter. Train boards and rail notices are left out, because their terms forbid
     redistribution.
     """
     root = ctx.find_root().command
@@ -100,7 +100,7 @@ def group(
             mcp_http.check_exposure(settings, host, public=public)
         except mcp_http.RemoteConfigError as exc:
             raise ValidationError(
-                str(exc), hint="See docs/mcp-remote.md.", reason="unsafeOrInvalidSetup"
+                str(exc), hint='See "Remote server" in the README.', reason="unsafeOrInvalidSetup"
             ) from exc
         remote = mcp_http.build_http_server(
             dispatcher, settings, version=__version__, instructions=instructions

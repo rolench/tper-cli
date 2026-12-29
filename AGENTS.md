@@ -17,5 +17,5 @@
 - Anything that sends data to TPER must call `app.guard_write(...)`. Validate every argument in `validation.py`, and add tests for rejected input.
 - Never add network calls to unit tests. Mock them with `responses` (see `tests/conftest.py`). Real-service checks live in `tests/live/` behind `-m live`.
 - When a parser reads a page or feed, keep a trimmed real sample in `tests/fixtures/`.
-- Do not work around access controls: if a service answers 403 to a polite client, it stays out of scope (see `docs/data-sources.md`).
-- Keep `skills/tper/SKILL.md`, `README.md` and `docs/` in sync with the command surface. Prices change: `python tools/build_tariffs.py` regenerates `tariffs.json`.
+- Do not work around access controls: if a service answers 403 to a polite client, it stays out of scope.
+- Keep `skills/tper/SKILL.md` and `README.md` in sync with the command surface. Prices change: `python tools/build_tariffs.py` regenerates `tariffs.json`.

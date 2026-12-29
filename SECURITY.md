@@ -34,7 +34,7 @@ reads public information. The main risks are:
 - **The remote MCP server** (`tper mcp --http`, optional). It serves only public information and
   no tool can change anything. Beyond localhost it starts only with a token, a login restricted
   to listed accounts or an explicit `--public`, and it limits the number of calls. Ways around these checks are in scope. See
-  `docs/mcp-remote.md`.
+  the README.
 
 Out of scope: vulnerabilities in the TPER or Trenitalia services themselves, and a compromised
 local user account.
