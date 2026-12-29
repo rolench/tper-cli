@@ -43,6 +43,10 @@ Documentation = "https://github.com/rolench/tper-cli#readme"
 Issues = "https://github.com/rolench/tper-cli/issues"
 Changelog = "https://github.com/rolench/tper-cli/blob/main/CHANGELOG.md"
 
+[project.optional-dependencies]
+# Needed only by `tper mcp` (MCP server mode).
+mcp = ["mcp>=2,<3"]
+
 [dependency-groups]
 dev = [
   "pytest>=8.2",
@@ -52,6 +56,7 @@ dev = [
   "mypy>=1.11",
   "types-requests>=2.31",
   "types-defusedxml>=0.7",
+  "mcp>=2,<3",
 ]
 
 [tool.hatch.version]
