@@ -1,8 +1,0 @@
-# Only what the Dockerfile needs: no local files, logins or history in the image.
-*
-!pyproject.toml
-!uv.lock
-!README.md
-!LICENSE
-!src
-**/__pycache__

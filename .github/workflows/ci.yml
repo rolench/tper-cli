@@ -98,18 +98,6 @@ jobs:
           /tmp/smoke/bin/tper schema > /dev/null
           /tmp/smoke/bin/tper config show
           /tmp/smoke/bin/tper doctor --offline
-          /tmp/smoke/bin/tper mcp --list-tools > /dev/null
-          if /tmp/smoke/bin/tper mcp < /dev/null; then exit 1; fi  # without the extra: must explain
-          VIRTUAL_ENV=/tmp/smoke uv pip install "$(echo dist/*.whl)[mcp]"
-          /tmp/smoke/bin/tper mcp < /dev/null  # starts, and stops when the client leaves
-          VIRTUAL_ENV=/tmp/smoke uv pip install "$(echo dist/*.whl)[remote]"
-          # open by mistake: must refuse, and for that reason
-          (/tmp/smoke/bin/tper mcp --http --host 0.0.0.0 2>&1 || true) | grep -q unsafeOrInvalidSetup
-      - name: Build and start the container image
-        run: |
-          docker build -t tper-mcp .
-          docker run -d --name tper-mcp -p 8000:8000 --read-only --tmpfs /tmp -v tper-data:/data tper-mcp --public
-          curl --retry 10 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:8000/health
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist

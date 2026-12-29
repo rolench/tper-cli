@@ -80,7 +80,6 @@ def _register() -> None:
         data_cmd,
         doctor,
         fare,
-        mcp_cmd,
         news,
         rail,
         schema,
@@ -98,7 +97,6 @@ def _register() -> None:
         config_cmd,
         doctor,
         schema,
-        mcp_cmd,
     ):
         cli.add_command(module.group)
 
