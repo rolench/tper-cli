@@ -2,19 +2,21 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from datetime import datetime, timedelta
 from typing import Any
 
 import click
 
 from tper_cli import validation
+from tper_cli.areas import CITIES, urban_area, zone_kind
 from tper_cli.commands._common import limit_option, pass_app, resolve_stop, stop_view
 from tper_cli.context import AppContext
-from tper_cli.data.catalog import Stop
+from tper_cli.data.catalog import Stop, split_by_city
 from tper_cli.data.opendata import ATTRIBUTION
 from tper_cli.errors import NotFoundError
 from tper_cli.hellobus import Arrival
-from tper_cli.output import info
+from tper_cli.output import col, info
 from tper_cli.views import ARRIVALS, LINES, NEAR, STOPS
 
 
@@ -155,11 +157,48 @@ def lines(app: AppContext, query: str | None) -> None:
     )
 
 
+def zone_summary(app: AppContext, stops: list[Stop]) -> list[dict[str, Any]]:
+    """The fare zones a line serves: urban areas first, then ordinary zones."""
+    counts = Counter(s.zone for s in stops if zone_kind(s.zone))
+    rank = {"capital": 0, "neutral": 1, "ordinary": 2}
+    names = app.catalog.zones
+    return [
+        {
+            "code": code,
+            "name": names[code].name if code in names else None,
+            "kind": zone_kind(code),
+            "urbanArea": urban_area(code),
+            "stops": counts[code],
+        }
+        for code in sorted(counts, key=lambda c: (rank[zone_kind(c) or "ordinary"], c))
+    ]
+
+
+def describe_zones(zones: list[dict[str, Any]]) -> str:
+    """One line for the terminal, e.g. ``bologna urban area: 500 BOLOGNA; extra-urban: ...``."""
+    parts: dict[str, list[str]] = {}
+    for z in zones:
+        label = f"{z['urbanArea']} urban area" if z["urbanArea"] else "extra-urban"
+        parts.setdefault(label, []).append(f"{z['code']} {z['name'] or ''}".strip())
+    ordered = sorted(parts, key=lambda label: label == "extra-urban")
+    return "; ".join(f"{label}: {', '.join(parts[label])}" for label in ordered)
+
+
 @group.command("line")
 @click.argument("line")
+@click.option(
+    "--city",
+    type=click.Choice(CITIES, case_sensitive=False),
+    default=None,
+    help="Only this city, when cities share the number (e.g. 11 in Bologna and Ferrara).",
+)
 @pass_app
-def line_stops(app: AppContext, line: str) -> None:
-    """Stops served by LINE. The open data does not give their order along the route."""
+def line_stops(app: AppContext, line: str, city: str | None) -> None:
+    """Stops and fare zones served by LINE. The open data does not give the route order.
+
+    Some numbers are different lines in two cities (1, 2, 4, 9, 11, 13, 21): you get both,
+    with the city of each stop, unless you pass --city.
+    """
     code = validation.line_code(line)
     found: list[Stop] = app.catalog.stops_of_line(code)
     if not found:
@@ -168,9 +207,35 @@ def line_stops(app: AppContext, line: str) -> None:
             hint="List the lines with `tper bus lines`.",
             reason="lineNotFound",
         )
+    by_city = split_by_city(found)
+    served = set(by_city) or {area for s in found if (area := urban_area(s.zone))}
+    if city and city not in served:
+        raise NotFoundError(
+            f"Line {code} does not serve {city.capitalize()}",
+            hint=f"Cities it serves: {', '.join(sorted(served)) or 'none'}.",
+            reason="lineNotFound",
+        )
+    # The city of each stop, only for a number that is a different line in each city.
+    city_of = {s.code: c for c, group in by_city.items() for s in group}
+    if city and by_city:
+        found = by_city[city]
+    if app.printer.fmt == "table":
+        if by_city and not city:
+            names = " and ".join(c.capitalize() for c in by_city)
+            info(f"{code} is a different line in {names}: choose one with --city")
+        for group in [found] if city or not by_city else by_city.values():
+            info(describe_zones(zone_summary(app, group)))
+    extra: dict[str, Any] = {"line": code, "city": city}
+    if by_city:
+        extra["cities"] = list(by_city)
     app.printer.items(
-        [stop_view(s) for s in found],
-        STOPS,
+        [stop_view(s) | ({"city": city_of[s.code]} if by_city else {}) for s in found],
+        [col("city", "city"), *STOPS] if by_city else STOPS,
         kind="stops",
-        extra={"line": code, "count": len(found), "source": ATTRIBUTION},
+        extra={
+            **extra,
+            "zones": zone_summary(app, found),
+            "count": len(found),
+            "source": ATTRIBUTION,
+        },
     )

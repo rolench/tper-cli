@@ -16,8 +16,6 @@ from typing import Any
 
 from tper_cli.errors import SetupError, ValidationError
 
-URBAN_ZONES = {"500": "bologna", "510": "imola", "600": "ferrara"}
-
 KIND_LABELS = {
     "single": "Single ticket",
     "single_onboard": "Single ticket bought on board (coins / driver)",

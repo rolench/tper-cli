@@ -42,7 +42,8 @@ tper bus arrivals 4476 -l 11 --at 18:30      # timetable from 18:30
 tper bus stops search "stazione centrale"    # find codes (accent/typo tolerant)
 tper bus stops near 44.5058 11.3432 -r 200   # stops around a point
 tper bus stops get 4476 --retailer           # lines at the stop, fare zone, nearest ticket shop
-tper bus line 11                             # stops served by a line (no route order)
+tper bus line 19                             # stops and fare zones of a line (no route order)
+tper bus line 11 --city ferrara              # 1, 2, 4, 9, 11, 13, 21 are different lines in two cities; without --city you get both, see `city` of each stop
 
 tper rail board "bologna centrale" --carrier tper   # live departures: delay, platform
 tper rail board ferrara --arrivals
@@ -53,6 +54,8 @@ tper news -c bologna -n 5
 tper rail alerts                             # Trenitalia works and disruptions, Emilia-Romagna
 tper rail stations -q "bologna"
 
+tper zones list --city bologna               # zones where the urban ticket is valid
+tper zones get ponticella                    # zone of a locality (or 501): kind, localities, lines
 tper fare zones Bologna "San Giovanni in Persiceto"
 tper fare quote --from Bologna --to "San Giovanni in Persiceto" -p under27
 tper fare quote --urban bologna              # city network
@@ -62,6 +65,8 @@ tper fare compare --zones 3 --basin bologna --rides-per-month 20
 
 - `rail board` / `rail train` give `time` (scheduled), `expectedTime`, `delayMinutes`, `status` (`onTime`, `delayed`, `cancelled`), `platform`, `departing` and the `stops` still to come.
 - `bus arrivals` includes `minutes` for live arrivals and `fetchedAt`.
+- `zoneKind` of a stop: `capital` (Bologna 500, Ferrara 600, Imola 510), `neutral` (suburbs) or `ordinary` (extra-urban). `urbanArea` is the city whose urban ticket is valid there, or null. `bus line` sums them up in `zones`.
+- `fare zones` with `area: "urban"` and `zones: null` means an urban ticket of `urbanNetwork` is enough.
 - `fare quote` returns `products` (each with `kind`, `price`, `profile` actually applied, `pricePerRide` for carnets) and `alsoConsider` (Ferrobus: bus plus Trenitalia Tper trains).
 - `fare compare` returns `options` sorted by monthly cost, the `cheapest`, and `breakEvenRidesPerMonth` for monthly passes.
 

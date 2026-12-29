@@ -83,9 +83,10 @@ def _register() -> None:
         news,
         rail,
         schema,
+        zones_cmd,
     )
 
-    for module in (bus, rail, fare, news, claim, data_cmd, config_cmd, doctor, schema):
+    for module in (bus, rail, fare, zones_cmd, news, claim, data_cmd, config_cmd, doctor, schema):
         cli.add_command(module.group)
 
 

@@ -7,7 +7,11 @@ from dataclasses import dataclass
 from functools import cached_property
 
 from tper_cli import search
+from tper_cli.areas import CAPITAL_ZONES
 from tper_cli.data.opendata import OpenDataStore
+
+# Two lines that share a number are far apart; the stops of one line are not.
+SAME_LINE_GAP_M = 8000
 
 
 def to_float(value: str) -> float | None:
@@ -47,6 +51,52 @@ class Stop:
             "lon": self.lon,
             "zone": self.zone,
         }
+
+
+def split_by_city(stops: list[Stop]) -> dict[str, list[Stop]]:
+    """Separate the lines of different cities that share one number (11, 13, 21, 1, 2, 4, 9).
+
+    The open data merges them. Stops are grouped by proximity, and the groups are different
+    lines only when they reach different capital zones: line 356 really links Bologna and
+    Ferrara, and some lines have long stretches without stops. Returns ``{}`` for a line that
+    exists only once; otherwise every stop is in exactly one city.
+    """
+    placed = [s for s in stops if s.lat is not None and s.lon is not None]
+    if len({s.zone for s in placed if s.zone in CAPITAL_ZONES}) < 2:
+        return {}
+    groups: list[list[Stop]] = []
+    for stop in placed:
+        near = [g for g in groups if min(_gap(stop, s) for s in g) <= SAME_LINE_GAP_M]
+        groups = [g for g in groups if g not in near]
+        groups.append([stop, *(s for g in near for s in g)])
+    cores: dict[str, list[Stop]] = {}
+    for group in groups:
+        cities = {CAPITAL_ZONES[s.zone] for s in group if s.zone in CAPITAL_ZONES}
+        if len(cities) > 1:
+            return {}
+        for city in cities:
+            cores.setdefault(city, []).extend(group)
+    if len(cores) < 2:
+        return {}
+
+    def city_of(stop: Stop) -> str:
+        """The group of the stop, or the nearest one for stops far from both."""
+        return min(cores, key=lambda c: min(_gap(stop, s) for s in cores[c]))
+
+    result: dict[str, list[Stop]] = {city: [] for city in sorted(cores)}
+    for stop in placed:
+        result[city_of(stop)].append(stop)
+    for stop in stops:
+        if stop.lat is None or stop.lon is None:  # no position: go by municipality
+            home = [c for c in result if any(s.municipality == stop.municipality for s in cores[c])]
+            result[home[0] if home else next(iter(result))].append(stop)
+    return result
+
+
+def _gap(a: Stop, b: Stop) -> float:
+    if a.lat is None or a.lon is None or b.lat is None or b.lon is None:
+        return math.inf
+    return haversine_m(a.lat, a.lon, b.lat, b.lon)
 
 
 @dataclass(frozen=True)
@@ -178,6 +228,16 @@ class Catalog:
         codes = self._line_stops.get(line, [])
         by_code = self.stops_by_code
         return [by_code[c] for c in dict.fromkeys(codes) if c in by_code]
+
+    @cached_property
+    def lines_by_zone(self) -> dict[str, set[str]]:
+        """The lines with at least one stop in each fare zone."""
+        mapping: dict[str, set[str]] = {}
+        for line, codes in self._line_stops.items():
+            for code in codes:
+                if stop := self.stops_by_code.get(code):
+                    mapping.setdefault(stop.zone, set()).add(line)
+        return mapping
 
     def lines_at_stop(self, code: str) -> list[str]:
         return sorted(

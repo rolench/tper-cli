@@ -16,11 +16,11 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from tper_cli import search
+from tper_cli.areas import CAPITAL_ZONES, urban_area
 from tper_cli.data.catalog import Catalog
 from tper_cli.errors import UpstreamError
-from tper_cli.fares import URBAN_ZONES
 from tper_cli.http import Http
-from tper_cli.webforms import combo, load, submit
+from tper_cli.webforms import WebFormPage, combo, load, submit
 
 URL = "https://solweb.tper.it/web/tools/zone-calculator.aspx"
 SERVICE = "tper-zone-calculator"
@@ -29,6 +29,10 @@ ORIGIN = f"{PREFIX}cboZonaOrigine"
 DESTINATION = f"{PREFIX}cboZonaDestinazione"
 BUTTON = (f"{PREFIX}btCalcola_input", "Calcola")
 RESULT_ID = "ContentPlaceHolderMain_lblZoneAttraversate"
+MESSAGE_ID = "ContentPlaceHolderMain_dlMessaggi_lblMessaggio_"
+# What the calculator says, instead of a number, when the urban ticket covers the trip:
+# from a capital zone to its neutral zones, and between two neutral zones of one city.
+URBAN_MESSAGES = ("titolo di viaggio urbano", "stessa zona riferita")
 LIST_ID = "ctl00_ContentPlaceHolderMain_cboZonaOrigine_DropDown"
 CACHE_TTL = timedelta(days=30)
 URBAN_NAMES = {"BOLOGNA": "bologna", "IMOLA": "imola", "FERRARA": "ferrara"}
@@ -51,6 +55,12 @@ def pick_place(names: list[str], query: str) -> str:
     )
 
 
+def _message(page: WebFormPage) -> str:
+    """The notices the calculator shows above the form."""
+    spans = page.root.find_all("span")
+    return " ".join(s.text() for s in spans if s.attrs.get("id", "").startswith(MESSAGE_ID))
+
+
 @dataclass(frozen=True)
 class Place:
     name: str  # the name the calculator knows
@@ -65,7 +75,7 @@ class ZoneTrip:
     origin: Place
     destination: Place
     zones: int | None
-    urban_network: str | None  # set when the trip stays inside Bologna, Imola or Ferrara
+    urban_network: str | None  # set when the trip stays inside one urban area
     source: str  # calculator | cache | same-place
 
     def to_dict(self) -> dict[str, object]:
@@ -149,19 +159,24 @@ class ZoneCalculator:
     def trip(self, origin: str, destination: str) -> ZoneTrip:
         a, b = self.place(origin), self.place(destination)
         if a.name == b.name:
-            network = URBAN_NAMES.get(a.name) or URBAN_ZONES.get(a.zone or "")
+            network = URBAN_NAMES.get(a.name) or CAPITAL_ZONES.get(a.zone or "")
             return ZoneTrip(a, b, None if network else 1, network, "same-place")
         key = "|".join(sorted((a.name, b.name)))
         trips = self._read(self.trips_path)
         entry = trips.get(key)
         if isinstance(entry, dict) and self._fresh(entry.get("checkedAt")):
+            if entry.get("urban"):
+                return ZoneTrip(a, b, None, str(entry["urban"]), "cache")
             return ZoneTrip(a, b, int(entry["zones"]), None, "cache")
-        zones = self._ask(a.name, b.name)
-        trips[key] = {"zones": zones, "checkedAt": self.now().isoformat()}
+        zones, network = self._ask(a, b)
+        found = {"urban": network} if network else {"zones": zones}
+        trips[key] = {**found, "checkedAt": self.now().isoformat()}
         self._write(self.trips_path, trips)
-        return ZoneTrip(a, b, zones, None, "calculator")
+        return ZoneTrip(a, b, zones, network, "calculator")
 
-    def _ask(self, origin: str, destination: str) -> int:
+    def _ask(self, a: Place, b: Place) -> tuple[int | None, str | None]:
+        """The number of zones, or the urban network when an urban ticket is enough."""
+        origin, destination = a.name, b.name
         page = load(self.http, URL, SERVICE)
         values = {
             ORIGIN: origin,
@@ -174,10 +189,19 @@ class ZoneCalculator:
         answer = submit(self.http, page, values, button=BUTTON)
         text = answer.text_of(RESULT_ID)
         if not text or not text.strip().isdigit():
+            message = _message(answer)
+            network = urban_area(a.zone)
+            if (
+                network
+                and network == urban_area(b.zone)
+                and any(m in message.lower() for m in URBAN_MESSAGES)
+            ):
+                return None, network
+            said = f": {message}" if message else ""
             raise UpstreamError(
-                f"The zone calculator gave no result for {origin} -> {destination}",
+                f"The zone calculator gave no result for {origin} -> {destination}{said}",
                 service=SERVICE,
                 reason="unexpectedResponse",
                 hint="Pass the number of zones yourself with --zones N.",
             )
-        return int(text.strip())
+        return int(text.strip()), None

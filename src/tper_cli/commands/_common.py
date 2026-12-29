@@ -8,6 +8,7 @@ from typing import Any, TypeVar
 import click
 
 from tper_cli import search, validation
+from tper_cli.areas import urban_area, zone_kind
 from tper_cli.context import AppContext
 from tper_cli.data.catalog import Stop
 from tper_cli.errors import AmbiguousError, NotFoundError
@@ -77,4 +78,6 @@ def stop_view(stop: Stop) -> dict[str, object]:
         "address": stop.address,
         "municipality": stop.municipality,
         "zone": stop.zone,
+        "zoneKind": zone_kind(stop.zone),
+        "urbanArea": urban_area(stop.zone),
     }

@@ -6,6 +6,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `tper zones list [--city CITY]`: the fare zones, with kind, urban area, stops and lines.
+- `tper zones get ZONE`: the localities, stops and lines of a zone, by code, name or locality.
+- `bus line` tells apart the lines of two cities that share a number (1, 2, 4, 9, 11, 13, 21):
+  it still returns the stops of both, now with `cities` and the `city` of each stop, and
+  `--city bologna|ferrara|imola` keeps only one.
+- `bus line` summarises the fare zones a line serves (`zones`), and every stop has `zoneKind`
+  (`capital`, `neutral`, `ordinary`) and `urbanArea`.
+
+### Fixed
+
+- `fare zones`, `quote` and `compare` failed for trips inside an urban area, such as Bologna to
+  San Lazzaro. They now report the urban network and its prices.
+- When the zone calculator refuses a trip, the error includes its explanation.
+
 ## [0.2.3] - 2026-12-28
 
 ### Changed

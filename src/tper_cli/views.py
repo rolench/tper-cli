@@ -24,6 +24,7 @@ STOPS: list[Column] = [
     col("address", "address", 34),
     col("municipality", "municipality", 20),
     col("zone", "zone"),
+    col("zone kind", "zoneKind"),
 ]
 NEAR: list[Column] = [col("m", "distanceMeters"), *STOPS]
 LINES: list[Column] = [col("line", "line")]
@@ -54,6 +55,14 @@ PLACES: list[Column] = [
     col("name", "name", 40),
     col("zone", "zone"),
     col("zone name", "zoneName", 30),
+]
+ZONES: list[Column] = [
+    col("zone", "zone"),
+    col("name", "name", 34),
+    col("kind", "kind"),
+    col("urban area", "urbanArea"),
+    col("stops", "stops"),
+    col("lines", "lines"),
 ]
 PRODUCTS: list[Column] = [
     col("kind", "kind"),

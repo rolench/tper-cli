@@ -5,6 +5,7 @@
   - `http.py`: the only place that talks to the network (honest User-Agent, retries, host allowlist).
   - `hellobus.py`: Hello Bus client and the parser of its text answers.
   - `data/opendata.py` (download, versioned cache) and `data/catalog.py` (typed views).
+  - `areas.py`: kinds of fare zone and the three urban areas (copied from tper.it).
   - `webforms.py`, `zones.py`: ASP.NET WebForms sessions over HTTP and the zone calculator.
   - `fares.py` + `data/tariffs.json` (built by `tools/build_tariffs.py`): the price list and the comparison logic.
   - `news.py` (RSS), `infomobility.py` (Trenitalia notices), `rfi.py` (live station boards: names, `placeId`, board parser).
