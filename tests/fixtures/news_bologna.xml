@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Invented sample: it imitates the structure of the page, not its content. -->
+<rss version="2.0"><channel><title>Feed di prova</title>
+<item><title>Da domani attiva la linea di prova 449</title><link>https://www.tper.it/content/prova-1</link><description>&lt;p&gt;Notizia inventata per i test, senza alcun valore. Notizia inventata per i test, senza alcun valore. Notizia inventata per i test, senza alcun valore. Notizia inventata per i test, senza alcun valore. Notizia inventata per i test, senza alcun valore. Notizia inventata per i test, senza alcun valore. Notizia inventata per i test, senza alcun valore. Notizia inventata per i test, senza alcun valore. &lt;/p&gt;&lt;p&gt;&lt;strong&gt;LEGGI TUTTO&lt;/strong&gt;&lt;/p&gt;</description><pubDate>2026-10-20T10:00:00+02:00</pubDate></item>
+<item><title>Fermata Esempio spostata di pochi metri</title><link>https://www.tper.it/content/prova-2</link><description>&lt;p&gt;Testo di prova.&lt;/p&gt;</description><pubDate>2026-10-18T09:00:00+02:00</pubDate></item>
+<item><title>Nuovi orari immaginari</title><link>https://www.tper.it/content/prova-3</link><description>&lt;p&gt;Testo di prova.&lt;/p&gt;</description><pubDate>2026-10-15T09:00:00+02:00</pubDate></item>
+<item><title>Biglietteria di prova chiusa</title><link>https://www.tper.it/content/prova-4</link><description>&lt;p&gt;Testo di prova.&lt;/p&gt;</description><pubDate>2026-10-10T09:00:00+02:00</pubDate></item>
+</channel></rss>
