@@ -250,7 +250,6 @@ def quote(
             **describe(spec),
             "profile": chosen,
             "alsoConsider": alt,
-            "card": book.card,
             "priceListDate": book.retrieved_at,
             "source": book.source,
         },

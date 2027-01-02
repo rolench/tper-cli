@@ -14,15 +14,17 @@ All notable changes to this project are documented here. The format follows
   cached for a week, because TPER's terms do not allow redistributing them. The first `tper fare`
   command that needs a price requires a connection. `tper data clear` also deletes them.
 - `tper doctor` checks the fares page.
-- The README states the terms of every source, and its examples are invented.
+- The README states the terms of every source, explains what is left out
+  and why, and its examples are invented.
 
 ### Removed
 
 - `tper rail alerts` and the access to trenitalia.com: Trenitalia's terms do not allow using the
   content of its site in other software. The README links the official page.
+- `card` from `fare quote`: the price of the card was written in the code.
 - Saved pages of TPER, RFI and Trenitalia from the tests, replaced by invented samples, and the
-  tests from the source distribution. The Git history was rewritten to remove them
-  too, and the earlier releases were withdrawn.
+  tests from the source distribution. The Git history was rewritten to remove them, with the older
+  versions of the tests and of the README, and the earlier releases were withdrawn.
 
 ## 0.3.0 - 2026-12-29
 
