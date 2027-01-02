@@ -5,7 +5,7 @@ urban network of their own, *neutral* zones do not count when a trip crosses the
 *ordinary* zone crossed adds a step to the fare. A capital zone and the neutral zones around
 it form an urban area, where the urban ticket is valid.
 
-The table is copied from that page: the open data only has a partial reference, which
+The codes are the ones listed on that page: the open data only has a partial reference, which
 disagrees with the page around Imola.
 """
 

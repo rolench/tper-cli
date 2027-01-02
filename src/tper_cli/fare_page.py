@@ -290,7 +290,6 @@ def build(lines: list[str], retrieved: str) -> dict[str, Any]:
         "source": URL,
         "retrievedAt": retrieved,
         "currency": "EUR",
-        "card": {},
         "products": products,
     }
 

@@ -76,7 +76,6 @@ class FareBook:
     def __init__(self, raw: dict[str, Any]) -> None:
         self.source: str = raw["source"]
         self.retrieved_at: str = raw["retrievedAt"]
-        self.card: dict[str, Any] = raw["card"]
         self.products = [
             Product(
                 id=p["id"],

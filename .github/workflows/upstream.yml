@@ -1,8 +1,11 @@
 name: Upstream
 
-# TPER and RFI can change a page or a web service without notice. Every week this
+# TPER can change a page or a web service without notice. Every week this
 # job runs the contract tests against the real services (and checks that the
 # fares page is still readable). When they break, it opens or updates a single tracking issue.
+#
+# The log is public, so it shows no content of the pages. The RFI boards are not checked here:
+# the terms of RFI only mention personal use (run `pytest -m live` on your computer).
 on:
   schedule:
     - cron: "17 5 * * 1"
@@ -32,13 +35,13 @@ jobs:
       - name: Live contract tests
         id: live
         continue-on-error: true
-        run: uv run pytest -m live -o addopts="" -q --tb=no -rN # the log is public: names of tests only
+        run: uv run pytest -m live -k "not rfi" -o addopts="" -q --tb=no -rN
       - name: Open or update the tracking issue
         if: steps.live.outcome == 'failure'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh label create upstream --description "A TPER/RFI service changed" --color B60205 2>/dev/null || true
+          gh label create upstream --description "A TPER service changed" --color B60205 2>/dev/null || true
           {
             echo "The weekly contract tests failed on $(date -u +%F)."
             echo
