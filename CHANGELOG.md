@@ -15,6 +15,8 @@ All notable changes to this project are documented here. The format follows
   redistribution. With `--public`, prices and news are left out too: TPER allows personal use of
   its site, not redistribution, and a server open to anybody would republish them.
 
+## [0.3.1] - 2027-01-02
+
 ### Changed
 
 - Prices are no longer shipped with the package: they are read from tper.it on first use and
@@ -26,9 +28,10 @@ All notable changes to this project are documented here. The format follows
 ### Removed
 
 - Saved pages of TPER, RFI and Trenitalia from the tests, replaced by invented samples, and the
-  tests from the source distribution. The Git history was rewritten to remove them too.
+  tests from the source distribution. The Git history was rewritten to remove them
+  too, and the earlier releases were withdrawn.
 
-## [0.3.0] - 2026-12-29
+## 0.3.0 - 2026-12-29
 
 ### Added
 
@@ -47,7 +50,7 @@ All notable changes to this project are documented here. The format follows
   San Lazzaro. They now report the urban network and its prices.
 - When the zone calculator refuses a trip, the error includes its explanation.
 
-## [0.2.3] - 2026-12-28
+## 0.2.3 - 2026-12-28
 
 ### Changed
 
@@ -55,7 +58,7 @@ All notable changes to this project are documented here. The format follows
   extraurban Bologna lines is now 66 euro (was 67), with updated wording on subscriptions.
 - Project links now point to the new GitHub username, `rolench`.
 
-## [0.2.2] - 2026-12-20
+## 0.2.2 - 2026-12-20
 
 ### Changed
 
@@ -65,14 +68,14 @@ All notable changes to this project are documented here. The format follows
 
 - `docs/roadmap.md`: planned features and what still has to be verified.
 
-## [0.2.1] - 2026-10-22
+## 0.2.1 - 2026-10-22
 
 ### Changed
 
 - First release published on PyPI: `pipx install tper-cli`. The README gets the PyPI badge and
   the new install command.
 
-## [0.2.0] - 2026-10-22
+## 0.2.0 - 2026-10-22
 
 ### Added
 
@@ -87,7 +90,7 @@ All notable changes to this project are documented here. The format follows
 - The README and docs no longer say that trains cannot be followed: they explain why the data
   comes from station boards and not from ViaggiaTreno.
 
-## [0.1.0] - 2026-10-22
+## 0.1.0 - 2026-10-22
 
 ### Added
 
@@ -114,10 +117,5 @@ All notable changes to this project are documented here. The format follows
 - A weekly workflow that runs contract tests against the real services and compares the bundled
   price list with tper.it.
 
-[Unreleased]: https://github.com/rolench/tper-cli/compare/v0.3.0...HEAD
-[0.3.0]: https://github.com/rolench/tper-cli/compare/v0.2.3...v0.3.0
-[0.2.3]: https://github.com/rolench/tper-cli/compare/v0.2.2...v0.2.3
-[0.2.2]: https://github.com/rolench/tper-cli/compare/v0.2.1...v0.2.2
-[0.2.1]: https://github.com/rolench/tper-cli/releases/tag/v0.2.1
-[0.2.0]: https://github.com/rolench/tper-cli/releases/tag/v0.2.0
-[0.1.0]: https://github.com/rolench/tper-cli/releases/tag/v0.1.0
+[Unreleased]: https://github.com/rolench/tper-cli/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/rolench/tper-cli/releases/tag/v0.3.1
