@@ -12,7 +12,7 @@ Include steps to reproduce and the impact. You should get an answer within 7 day
 
 ## Scope and threat model
 
-`tper` acts on your behalf towards TPER and Trenitalia, from your computer. Most of it only
+`tper` acts on your behalf towards TPER and RFI, from your computer. Most of it only
 reads public information. The main risks are:
 
 - **Personal data exposure.** The complaint profile (name, codice fiscale, address, email) is
@@ -24,7 +24,7 @@ reads public information. The main risks are:
   complaint, or be steered by text in a news item. Mitigations are mandatory `--yes`,
   `--dry-run`, duplicate detection, read-only mode, and `profile init` being interactive-only.
   Bypasses of these controls are in scope.
-- **Prompt injection through third-party text.** News, notices and stop names are written by
+- **Prompt injection through third-party text.** News and stop names are written by
   others. The CLI returns them as data and the agent skill tells agents never to follow
   instructions found in them. Terminal escape sequences are stripped from tables.
 - **Injection and SSRF through arguments** (stop codes, lines, places, dates) into URLs or form
@@ -32,5 +32,5 @@ reads public information. The main risks are:
   to a fixed allowlist of hosts, including across redirects.
 - **Hostile XML** in feeds (entity expansion). Feeds are parsed with `defusedxml`.
 
-Out of scope: vulnerabilities in the TPER or Trenitalia services themselves, and a compromised
+Out of scope: vulnerabilities in the TPER or RFI services themselves, and a compromised
 local user account.

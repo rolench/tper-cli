@@ -84,7 +84,7 @@ files = ["src"]
 [tool.pytest.ini_options]
 addopts = "-ra --strict-markers -m 'not live'"
 testpaths = ["tests"]
-markers = ["live: hits the real TPER/Trenitalia services (run with `pytest -m live`)"]
+markers = ["live: hits the real TPER/RFI services (run with `pytest -m live`)"]
 
 [tool.coverage.run]
 source = ["tper_cli"]

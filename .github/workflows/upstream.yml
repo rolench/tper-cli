@@ -1,6 +1,6 @@
 name: Upstream
 
-# TPER and Trenitalia can change a page or a web service without notice. Every week this
+# TPER and RFI can change a page or a web service without notice. Every week this
 # job runs the contract tests against the real services (and checks that the
 # fares page is still readable). When they break, it opens or updates a single tracking issue.
 on:
@@ -38,7 +38,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh label create upstream --description "A TPER/Trenitalia service changed" --color B60205 2>/dev/null || true
+          gh label create upstream --description "A TPER/RFI service changed" --color B60205 2>/dev/null || true
           {
             echo "The weekly contract tests failed on $(date -u +%F)."
             echo
