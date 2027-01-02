@@ -32,7 +32,7 @@ jobs:
       - name: Live contract tests
         id: live
         continue-on-error: true
-        run: uv run pytest -m live -o addopts="" -q 2>&1 | tee live.log; exit "${PIPESTATUS[0]}"
+        run: uv run pytest -m live -o addopts="" -q --tb=no -rN # the log is public: names of tests only
       - name: Open or update the tracking issue
         if: steps.live.outcome == 'failure'
         env:
@@ -43,10 +43,6 @@ jobs:
             echo "The weekly contract tests failed on $(date -u +%F)."
             echo
             echo "Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-            echo
-            echo '```'
-            tail -n 40 live.log
-            echo '```'
           } > body.md
           number=$(gh issue list --label upstream --state open --json number --jq '.[0].number // empty')
           if [ -n "$number" ]; then
