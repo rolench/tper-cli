@@ -27,7 +27,7 @@ TRAIN  CATEGORY  CARRIER          TO/FROM        TIME   DELAY  PLAT.    STATUS
 70002  REG       TRENITALIA TPER  SAMPLE CITY    10:20  0      2        onTime
 ...
 
-$ tper rail train 70001 -f json
+$ tper -f json rail train 70001
 {"found":true,"train":"70001","carrier":"TRENITALIA TPER","destination":"EXAMPLE TOWN","time":"10:10","expectedTime":"10:30","delayMinutes":20,"status":"delayed","platform":"1","stops":[{"station":"SAMPLE STOP","time":"10:15"},...],"station":"Bologna Centrale","board":"departures"}
 
 $ tper fare quote --from Bologna --to "San Giovanni in Persiceto" --profile under27
@@ -47,7 +47,7 @@ Annual pass (transferable)   ordinary  25.0       300.00 / 12 months
 Monthly pass (transferable)  under27   30.0       flat monthly price
 ...
 
-$ tper bus arrivals 4476 -l 11 -f json
+$ tper -f json bus arrivals 4476 -l 11
 {"arrivals":[{"line":"11B","type":"realtime","time":"10:08","bus":"9001","wheelchair":true,"minutes":8}],"stop":"4476","stopName":"LAPIDARI","mode":"realtime","fetchedAt":"2026-01-01T10:00:00+01:00","source":"TPER Hello Bus"}
 ```
 
@@ -110,7 +110,7 @@ Run `tper COMMAND --help` for every option. Global options (`-f`, `--fields`, `-
 
 ## Output and exit codes
 
-- stdout carries only data. On a terminal you get tables; when piped you get JSON. Force a format with `-f json|ndjson|table` or `TPER_FORMAT`.
+- stdout carries only data. On a terminal you get tables; when piped you get JSON. Force a format with `-f json|ndjson|table` before the command or `TPER_FORMAT`.
 - `--fields line,time` trims the output; dotted paths work.
 - Errors are a single JSON object on stderr, for example `{"error": {"exitCode": 3, "reason": "ambiguous", "message": "'stazione centrale' matches 14 stops: pick one by code", "hint": "…", "candidates": [...]}}`.
 
