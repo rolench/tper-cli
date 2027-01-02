@@ -36,8 +36,8 @@ class Tool:
     ``local_only`` tools and ``local_params`` read sources whose terms forbid redistribution:
     they are for the person at this computer, and the HTTP server leaves them out.
 
-    ``personal_only`` tools read pages of tper.it that TPER lets people use for themselves but not
-    redistribute. Whoever installs this may have them on a server of their own; a server open to
+    ``personal_only`` tools read services of tper.it that TPER lets people use for themselves but
+    not redistribute. Whoever installs this may have them on a server of their own; a server open to
     anybody (``--public``) would republish them, so it leaves them out.
     """
 

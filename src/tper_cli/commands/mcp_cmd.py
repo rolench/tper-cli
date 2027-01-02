@@ -37,7 +37,7 @@ REMOTE_PARALLEL = 4
 @click.option(
     "--public",
     is_flag=True,
-    help="With --http: let anybody in, with no token or login. Leaves out prices and news.",
+    help="With --http: let anybody in, with no token or login. Serves only open data.",
 )
 @click.option(
     "--max-per-minute",
@@ -68,9 +68,9 @@ def group(
 
     With --http it serves http://HOST:PORT/mcp, for a server used from claude.ai or a phone: see
     "Remote server" in the README. Needs the `remote` extra, and TPER_MCP_* variables that say
-    who may enter. Train boards and rail notices are left out, because their terms forbid
-    redistribution. With --public, prices and news are left out too: TPER lets you use them for
-    yourself, not republish them to anybody.
+    who may enter. Train boards are left out, because their terms forbid redistribution.
+    With --public only the open data are served: TPER lets you use arrivals, zone counts, prices
+    and news for yourself, not republish them to anybody.
     """
     root = ctx.find_root().command
     tools = (
