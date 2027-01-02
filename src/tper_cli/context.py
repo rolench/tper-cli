@@ -22,7 +22,6 @@ from tper_cli.errors import ConfirmationRequired
 from tper_cli.fare_page import FareStore
 from tper_cli.hellobus import HelloBus
 from tper_cli.http import Http
-from tper_cli.infomobility import Infomobility
 from tper_cli.news import NewsFeeds
 from tper_cli.output import Printer
 from tper_cli.rfi import Rfi
@@ -75,10 +74,6 @@ class AppContext:
     @cached_property
     def news(self) -> NewsFeeds:
         return NewsFeeds(self.http)
-
-    @cached_property
-    def infomobility(self) -> Infomobility:
-        return Infomobility(self.http)
 
     @cached_property
     def rfi(self) -> Rfi:

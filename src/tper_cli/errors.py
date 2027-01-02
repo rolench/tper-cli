@@ -101,7 +101,7 @@ class NetworkError(TperError):
 
 
 class UpstreamError(TperError):
-    """A TPER or Trenitalia service answered with an error or something unexpected."""
+    """A TPER or RFI service answered with an error or something unexpected."""
 
     exit_code = ExitCode.UPSTREAM
     reason = "upstreamError"

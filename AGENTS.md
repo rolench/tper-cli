@@ -8,7 +8,7 @@
   - `areas.py`: kinds of fare zone and the three urban areas (copied from tper.it).
   - `webforms.py`, `zones.py`: ASP.NET WebForms sessions over HTTP and the zone calculator.
   - `fare_page.py` (downloads, parses and caches the price list of tper.it) and `fares.py` (products and comparison logic).
-  - `news.py` (RSS), `infomobility.py` (Trenitalia notices), `rfi.py` (live station boards: names, `placeId`, board parser).
+  - `news.py` (RSS), `rfi.py` (live station boards: names, `placeId`, board parser).
   - `claim/`: profile (0600), claim model, ledger, Telerik helpers and the wizard (`form.py`).
   - `mcp_server.py`, `mcp_tools.py`: MCP tools derived from the click commands. A new command must be listed in `TOOLS` (read-only commands only) or in `EXCLUDED`. Mark it `local_only` if the terms of its source forbid redistribution, or `personal_only` if it may run on a personal server but not on one open to anybody.
   - `mcp_http.py`: the same tools over HTTP (`tper mcp --http`), with a token, a Google/GitHub login or `--public`.

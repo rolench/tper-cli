@@ -40,12 +40,6 @@ RAIL_LINES: list[Column] = [
     col("abbr", "abbreviation"),
     col("name", "name", 50),
 ]
-NOTICES: list[Column] = [
-    day("published"),
-    col("kind", "kind"),
-    col("regions", "regions", 24),
-    col("title", "title", 90),
-]
 NEWS: list[Column] = [
     day("published"),
     col("category", "category"),

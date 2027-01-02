@@ -1,6 +1,6 @@
 name: Upstream
 
-# TPER and Trenitalia can change a page or a web service without notice. Every week this
+# TPER and RFI can change a page or a web service without notice. Every week this
 # job runs the contract tests against the real services (and checks that the
 # fares page is still readable). When they break, it opens or updates a single tracking issue.
 on:
@@ -32,21 +32,17 @@ jobs:
       - name: Live contract tests
         id: live
         continue-on-error: true
-        run: uv run pytest -m live -o addopts="" -q 2>&1 | tee live.log; exit "${PIPESTATUS[0]}"
+        run: uv run pytest -m live -o addopts="" -q --tb=no -rN # the log is public: names of tests only
       - name: Open or update the tracking issue
         if: steps.live.outcome == 'failure'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh label create upstream --description "A TPER/Trenitalia service changed" --color B60205 2>/dev/null || true
+          gh label create upstream --description "A TPER/RFI service changed" --color B60205 2>/dev/null || true
           {
             echo "The weekly contract tests failed on $(date -u +%F)."
             echo
             echo "Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-            echo
-            echo '```'
-            tail -n 40 live.log
-            echo '```'
           } > body.md
           number=$(gh issue list --label upstream --state open --json number --jq '.[0].number // empty')
           if [ -n "$number" ]; then

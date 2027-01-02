@@ -1,6 +1,6 @@
 """A tiny HTML tree built on the standard library.
 
-Enough for what the CLI parses (the Trenitalia notices page and the ASP.NET
+Enough for what the CLI parses (the RFI station pages and the ASP.NET
 forms of solweb.tper.it) without pulling in a third-party HTML parser.
 """
 
