@@ -19,6 +19,7 @@ from tper_cli.config import Config, Policy
 from tper_cli.data.catalog import Catalog
 from tper_cli.data.opendata import OpenDataStore
 from tper_cli.errors import ConfirmationRequired
+from tper_cli.fare_page import FareStore
 from tper_cli.hellobus import HelloBus
 from tper_cli.http import Http
 from tper_cli.infomobility import Infomobility
@@ -58,6 +59,10 @@ class AppContext:
     @cached_property
     def catalog(self) -> Catalog:
         return Catalog(self.store)
+
+    @cached_property
+    def fares(self) -> FareStore:
+        return FareStore(self.http, cfg.cache_dir(self.env), self.now)
 
     @cached_property
     def hellobus(self) -> HelloBus:

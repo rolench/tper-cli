@@ -53,6 +53,7 @@ def group(app: AppContext, offline: bool) -> None:
         )
         checks.append(_run("open data", lambda: f"{len(app.store.discover())} datasets published"))
         checks.append(_run("news feed", lambda: f"{len(app.news.fetch('front'))} items"))
+        checks.append(_run("fares page", lambda: f"{len(app.fares.fetch()['products'])} prices"))
         checks.append(_run("rail notices", lambda: f"{len(app.infomobility.notices())} notices"))
         checks.append(
             _run(

@@ -14,6 +14,19 @@ All notable changes to this project are documented here. The format follows
   accounts or, if asked for with `--public`, open; calls are limited. Needs the `remote` extra. Train boards and rail notices are left out, because their terms forbid
   redistribution.
 
+### Changed
+
+- Prices are no longer shipped with the package: they are read from tper.it on first use and
+  cached for a week, because TPER's terms do not allow redistributing them. The first `tper fare`
+  command that needs a price requires a connection. `tper data clear` also deletes them.
+- `tper doctor` checks the fares page.
+- The README states the terms of every source.
+
+### Removed
+
+- Saved pages of TPER, RFI and Trenitalia from the tests, replaced by invented samples, and the
+  tests from the source distribution. The Git history was rewritten to remove them too.
+
 ## [0.3.0] - 2026-12-29
 
 ### Added

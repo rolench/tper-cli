@@ -47,5 +47,6 @@ def update(app: AppContext, force: bool, names: tuple[str, ...]) -> None:
 @group.command("clear")
 @pass_app
 def clear(app: AppContext) -> None:
-    """Delete the cached open data."""
-    app.printer.item({"removedFiles": app.store.clear(), "directory": str(app.store.dir)})
+    """Delete the cached open data and the cached price list."""
+    removed = app.store.clear() + app.fares.clear()
+    app.printer.item({"removedFiles": removed, "directory": str(app.store.dir)})

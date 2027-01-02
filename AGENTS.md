@@ -7,15 +7,15 @@
   - `data/opendata.py` (download, versioned cache) and `data/catalog.py` (typed views).
   - `areas.py`: kinds of fare zone and the three urban areas (copied from tper.it).
   - `webforms.py`, `zones.py`: ASP.NET WebForms sessions over HTTP and the zone calculator.
-  - `fares.py` + `data/tariffs.json` (built by `tools/build_tariffs.py`): the price list and the comparison logic.
+  - `fare_page.py` (downloads, parses and caches the price list of tper.it) and `fares.py` (products and comparison logic).
   - `news.py` (RSS), `infomobility.py` (Trenitalia notices), `rfi.py` (live station boards: names, `placeId`, board parser).
   - `claim/`: profile (0600), claim model, ledger, Telerik helpers and the wizard (`form.py`).
   - `mcp_server.py`, `mcp_tools.py`: MCP tools derived from the click commands. A new command must be listed in `TOOLS` (read-only commands only) or in `EXCLUDED`. Mark it `local_only` if the terms of its source forbid redistribution.
   - `mcp_http.py`: the same tools over HTTP (`tper mcp --http`), with a token, a Google/GitHub login or `--public`.
   - `commands/*`: one click group or command per module. `cli.py`: root command and error handling.
-- Run `uv run ruff format src tests tools && uv run ruff check src tests tools && uv run mypy && uv run pytest` before finishing. Coverage must stay at or above 80%.
+- Run `uv run ruff format src tests && uv run ruff check src tests && uv run mypy && uv run pytest` before finishing. Coverage must stay at or above 80%.
 - Anything that sends data to TPER must call `app.guard_write(...)`. Validate every argument in `validation.py`, and add tests for rejected input.
 - Never add network calls to unit tests. Mock them with `responses` (see `tests/conftest.py`). Real-service checks live in `tests/live/` behind `-m live`.
-- When a parser reads a page or feed, keep a trimmed real sample in `tests/fixtures/`.
+- When a parser reads a page or feed, keep an invented sample with the same structure in `tests/fixtures/`. Never commit a saved page or a real price list: the terms of TPER, RFI and Trenitalia forbid republishing them.
 - Do not work around access controls: if a service answers 403 to a polite client, it stays out of scope.
-- Keep `skills/tper/SKILL.md` and `README.md` in sync with the command surface. Prices change: `python tools/build_tariffs.py` regenerates `tariffs.json`.
+- Keep `skills/tper/SKILL.md` and `README.md` in sync with the command surface.

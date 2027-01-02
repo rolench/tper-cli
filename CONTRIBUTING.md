@@ -15,8 +15,8 @@ uv run pre-commit install   # optional: uvx pre-commit install
 ## Checks (same as CI)
 
 ```bash
-uv run ruff format src tests tools
-uv run ruff check src tests tools
+uv run ruff format src tests
+uv run ruff check src tests
 uv run mypy
 uv run pytest --cov
 ```
@@ -39,19 +39,21 @@ after touching a parser.
 - **Validate every argument** (stops, lines, times, places, dates) with `tper_cli.validation`
   before it reaches a URL or a form. Treat arguments as untrusted, because agents generate them.
 - **Parsers fail loudly.** If a page or feed is not what the parser expects, raise
-  `UpstreamError(reason="unexpectedResponse")` instead of returning something plausible. Keep a
-  trimmed real sample in `tests/fixtures/` and add the check to `tests/live/`.
+  `UpstreamError(reason="unexpectedResponse")` instead of returning something plausible. Keep an
+  **invented** sample with the same structure in `tests/fixtures/`, never a saved page (the
+  terms of TPER, RFI and Trenitalia forbid republishing them), and check the real one in
+  `tests/live/`.
 - **Keep dependencies light.** `click`, `requests`, `defusedxml`. No browser automation, no
   HTML parsing library: `htmlutil.py` is enough for what is parsed.
 - **Keep default output compact.** Add detail behind `--full` / `--raw`.
 - Update `README.md`, `skills/tper/SKILL.md` and `CHANGELOG.md` (Unreleased) for
   user-facing changes.
 
-## When prices change
+## Prices
 
-`python tools/build_tariffs.py --check` compares `src/tper_cli/data/tariffs.json` with
-tper.it. If it reports a difference, run `python tools/build_tariffs.py`, read the diff, run
-the tests and commit. The tool refuses to write anything if the page layout changed.
+No price is stored in this repository: `fare_page.py` reads them from tper.it on the user's
+computer. If the layout of the page changes, `tests/live/` fails and the parser needs a fix.
+Keep the prices in `tests/fares_page.py` invented.
 
 ## Commit messages
 

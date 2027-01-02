@@ -1,20 +1,16 @@
 """Fare book: tickets and passes from the official price list, and cost comparison.
 
-Prices come from ``data/tariffs.json``, a snapshot of
-https://www.tper.it/biglietti-abbonamenti/tariffe built by ``tools/build_tariffs.py``.
+Prices are read from tper.it by :mod:`tper_cli.fare_page`; none ships with the package.
 """
 
 from __future__ import annotations
 
-import json
 import math
 from collections.abc import Iterable
 from dataclasses import dataclass
-from functools import cache
-from importlib import resources
 from typing import Any
 
-from tper_cli.errors import SetupError, ValidationError
+from tper_cli.errors import ValidationError
 
 KIND_LABELS = {
     "single": "Single ticket",
@@ -98,10 +94,6 @@ class FareBook:
             for p in raw["products"]
         ]
 
-    @classmethod
-    def load(cls) -> FareBook:
-        return _load()
-
     def select(
         self,
         *,
@@ -135,15 +127,6 @@ class FareBook:
 
     def networks(self, area: str) -> list[str]:
         return sorted({p.network for p in self.products if p.area == area})
-
-
-@cache
-def _load() -> FareBook:
-    try:
-        text = resources.files("tper_cli.data").joinpath("tariffs.json").read_text("utf-8")
-    except (OSError, ModuleNotFoundError) as exc:  # pragma: no cover - packaging error
-        raise SetupError("The bundled fare table is missing", reason="faresMissing") from exc
-    return FareBook(json.loads(text))
 
 
 def monthly_rides(rides_per_month: int | None, days_per_week: float, rides_per_day: int) -> float:
