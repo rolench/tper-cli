@@ -35,11 +35,16 @@ class Tool:
 
     ``local_only`` tools and ``local_params`` read sources whose terms forbid redistribution:
     they are for the person at this computer, and the HTTP server leaves them out.
+
+    ``personal_only`` tools read pages of tper.it that TPER lets people use for themselves but not
+    redistribute. Whoever installs this may have them on a server of their own; a server open to
+    anybody (``--public``) would republish them, so it leaves them out.
     """
 
     command: str
     help: Mapping[str, str] = field(default_factory=dict)
     local_only: bool = False
+    personal_only: bool = False
     local_params: tuple[str, ...] = ()
     hide: tuple[str, ...] = ()
 
@@ -56,8 +61,13 @@ class Outcome:
     is_error: bool
 
 
-def remote_tools(tools: Sequence[Tool]) -> list[Tool]:
-    return [replace(t, hide=(*t.hide, *t.local_params)) for t in tools if not t.local_only]
+def remote_tools(tools: Sequence[Tool], *, public: bool = False) -> list[Tool]:
+    """The tools of an HTTP server; ``public`` when anybody may use it."""
+    return [
+        replace(t, hide=(*t.hide, *t.local_params))
+        for t in tools
+        if not t.local_only and not (public and t.personal_only)
+    ]
 
 
 class ArgumentError(ValueError):

@@ -37,6 +37,13 @@ apply. For them, send the user to the RFI and Trenitalia sites.
 
 """
 
+# Said first, instead, by an HTTP server open to anybody.
+PUBLIC_NOTE = """\
+This public server has no train boards, rail notices, prices or news: ignore the rules about \
+them and send the user to the RFI, Trenitalia and TPER sites.
+
+"""
+
 _STOP = {"stop": "A stop code (4476), or a name that identifies exactly one stop."}
 _LINE = {"line": "The line, e.g. 11, 27A or 101."}
 _PLACE = "A municipality, e.g. Bologna or San Giovanni in Persiceto. See tper_fare_places."
@@ -55,8 +62,8 @@ TOOLS = (
     Tool("rail alerts", local_only=True),
     Tool("fare places", help={"query": "Part of the name of a place."}),
     Tool("fare zones", help={"origin": _PLACE, "destination": _PLACE}),
-    Tool("fare quote", help={"from": _PLACE, "to": _PLACE}),
-    Tool("fare compare", help={"from": _PLACE, "to": _PLACE}),
+    Tool("fare quote", help={"from": _PLACE, "to": _PLACE}, personal_only=True),
+    Tool("fare compare", help={"from": _PLACE, "to": _PLACE}, personal_only=True),
     Tool(
         "fare list",
         help={
@@ -64,10 +71,11 @@ TOOLS = (
             "network": "City or basin of the price list.",
             "zones": "Only products for this number of zones (extra-urban).",
         },
+        personal_only=True,
     ),
     Tool("zones list"),
     Tool("zones get", help={"zone": "A zone code (501), a zone name or a locality in it."}),
-    Tool("news"),
+    Tool("news", personal_only=True),
 )
 
 EXCLUDED = {

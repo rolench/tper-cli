@@ -12,7 +12,8 @@ All notable changes to this project are documented here. The format follows
   Desktop and other clients that do not run shell commands. Needs the `mcp` extra.
 - `tper mcp --http`: the same server over HTTP, for claude.ai and phones, with a `Dockerfile`. Access with a token, with a Google or GitHub login for listed
   accounts or, if asked for with `--public`, open; calls are limited. Needs the `remote` extra. Train boards and rail notices are left out, because their terms forbid
-  redistribution.
+  redistribution. With `--public`, prices and news are left out too: TPER allows personal use of
+  its site, not redistribution, and a server open to anybody would republish them.
 
 ### Changed
 

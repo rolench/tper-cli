@@ -10,7 +10,7 @@
   - `fare_page.py` (downloads, parses and caches the price list of tper.it) and `fares.py` (products and comparison logic).
   - `news.py` (RSS), `infomobility.py` (Trenitalia notices), `rfi.py` (live station boards: names, `placeId`, board parser).
   - `claim/`: profile (0600), claim model, ledger, Telerik helpers and the wizard (`form.py`).
-  - `mcp_server.py`, `mcp_tools.py`: MCP tools derived from the click commands. A new command must be listed in `TOOLS` (read-only commands only) or in `EXCLUDED`. Mark it `local_only` if the terms of its source forbid redistribution.
+  - `mcp_server.py`, `mcp_tools.py`: MCP tools derived from the click commands. A new command must be listed in `TOOLS` (read-only commands only) or in `EXCLUDED`. Mark it `local_only` if the terms of its source forbid redistribution, or `personal_only` if it may run on a personal server but not on one open to anybody.
   - `mcp_http.py`: the same tools over HTTP (`tper mcp --http`), with a token, a Google/GitHub login or `--public`.
   - `commands/*`: one click group or command per module. `cli.py`: root command and error handling.
 - Run `uv run ruff format src tests && uv run ruff check src tests && uv run mypy && uv run pytest` before finishing. Coverage must stay at or above 80%.

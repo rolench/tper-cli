@@ -34,7 +34,11 @@ REMOTE_PARALLEL = 4
     show_default=True,
     help="With --http: port to listen on.",
 )
-@click.option("--public", is_flag=True, help="With --http: let anybody in, with no token or login.")
+@click.option(
+    "--public",
+    is_flag=True,
+    help="With --http: let anybody in, with no token or login. Leaves out prices and news.",
+)
 @click.option(
     "--max-per-minute",
     type=click.IntRange(min=1),
@@ -65,14 +69,22 @@ def group(
     With --http it serves http://HOST:PORT/mcp, for a server used from claude.ai or a phone: see
     "Remote server" in the README. Needs the `remote` extra, and TPER_MCP_* variables that say
     who may enter. Train boards and rail notices are left out, because their terms forbid
-    redistribution.
+    redistribution. With --public, prices and news are left out too: TPER lets you use them for
+    yourself, not republish them to anybody.
     """
     root = ctx.find_root().command
-    tools = mcp_server.remote_tools(mcp_tools.TOOLS) if over_http else list(mcp_tools.TOOLS)
+    tools = (
+        mcp_server.remote_tools(mcp_tools.TOOLS, public=public)
+        if over_http
+        else list(mcp_tools.TOOLS)
+    )
     if list_tools:
         app.printer.item({"tools": mcp_server.tool_catalog(root, tools)})
         return
-    instructions = (mcp_tools.REMOTE_NOTE if over_http else "") + mcp_tools.INSTRUCTIONS
+    note = ""
+    if over_http:
+        note = mcp_tools.PUBLIC_NOTE if public else mcp_tools.REMOTE_NOTE
+    instructions = note + mcp_tools.INSTRUCTIONS
     try:
         dispatcher = mcp_server.Dispatcher(
             root,
