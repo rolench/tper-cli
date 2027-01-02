@@ -13,7 +13,7 @@ from tper_cli.config import BASINS, FARE_PROFILES
 from tper_cli.context import AppContext
 from tper_cli.data.opendata import ATTRIBUTION
 from tper_cli.errors import ValidationError
-from tper_cli.fares import FareBook, Product, compare, monthly_rides
+from tper_cli.fares import Product, compare, monthly_rides
 from tper_cli.output import info
 from tper_cli.views import OPTIONS, PLACES, PRODUCTS
 from tper_cli.zones import ZoneTrip
@@ -139,7 +139,7 @@ def resolve_trip(
 def products_for(
     app: AppContext, spec: TripSpec, profile: str
 ) -> tuple[list[tuple[Product, str]], list[tuple[Product, str]]]:
-    book = FareBook.load()
+    book = app.fares.book()
     main = book.select(area=spec.area, network=spec.network, profile=profile, zones=spec.zones)
     extra: list[tuple[Product, str]] = []
     if spec.area == "extraurban" and spec.network == "bologna":
@@ -237,7 +237,7 @@ def quote(
         app, origin=origin, destination=destination, zone_count=zone_count, urban=urban, basin=basin
     )
     main, extra = products_for(app, spec, chosen)
-    book = FareBook.load()
+    book = app.fares.book()
     rows = [p.to_dict() | {"profile": applied} for p, applied in main]
     alt = [p.to_dict() | {"profile": applied} for p, applied in extra]
     if spec.zones:
@@ -267,7 +267,7 @@ def list_products(
     app: AppContext, area: str | None, network: str | None, zone_count: int | None, kind: str | None
 ) -> None:
     """The whole price list, filtered."""
-    book = FareBook.load()
+    book = app.fares.book()
     rows = [
         p.to_dict()
         for p in book.products
@@ -328,7 +328,7 @@ def compare_cmd(
     rides = monthly_rides(rides_per_month, days_per_week, rides_per_day)
     travel_days = rides / rides_per_day
     result = compare([*main, *extra], rides, travel_days=travel_days)
-    book = FareBook.load()
+    book = app.fares.book()
     cheapest = result["cheapest"]
     if cheapest:
         info(f"cheapest: {cheapest['name']} at {cheapest['monthlyCost']:.2f} EUR/month")

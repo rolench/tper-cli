@@ -61,12 +61,12 @@ path = "src/tper_cli/__init__.py"
 packages = ["src/tper_cli"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "tests", "skills", "tools", "README.md", "CHANGELOG.md", "LICENSE"]
+include = ["/src", "/skills", "/README.md", "/CHANGELOG.md", "/LICENSE"]
 
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-src = ["src", "tests", "tools"]
+src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "UP", "SIM", "S", "RUF", "C4", "PT", "RET"]
@@ -74,7 +74,6 @@ ignore = ["S101", "RET504"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S105", "S106", "S108", "S310", "PT018", "E501"]
-"tools/**" = ["S310"]
 
 [tool.mypy]
 python_version = "3.11"

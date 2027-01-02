@@ -30,9 +30,9 @@ jobs:
           python-version: "3.13"
       - run: uv sync
       - name: ruff format
-        run: uv run ruff format --check src tests tools
+        run: uv run ruff format --check src tests
       - name: ruff check
-        run: uv run ruff check --output-format=github src tests tools
+        run: uv run ruff check --output-format=github src tests
       - name: mypy
         run: uv run mypy
 
